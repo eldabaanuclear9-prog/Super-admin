@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#061121" />
+  <link rel="manifest" href="./manifest-super.json" />
+  <link rel="icon" type="image/png" href="./icon-super-192.png" />
+  <link rel="apple-touch-icon" href="./icon-super-512.png" />
+  <title>APPLIX Admin — بوابة السوبر أدمن</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    (function () {
+      var isStandalone =
+        window.matchMedia("(display-mode: standalone)").matches ||
+        window.navigator.standalone === true;
+      if (isStandalone) {
+        window.location.replace("./index.html?portal=super");
+      }
+    })();
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Cairo", system-ui, -apple-system, sans-serif;
+      color: #f1f7fc;
+      background:
+        radial-gradient(ellipse 80% 50% at 50% 20%, rgba(245, 158, 11, 0.14), transparent 68%),
+        linear-gradient(180deg, #061121 0%, #081e30 100%);
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: rgba(11, 27, 47, 0.96);
+      border: 1px solid rgba(245, 158, 11, 0.38);
+      border-radius: 20px;
+      padding: 26px 22px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .icon {
+      width: 78px;
+      height: 78px;
+      border-radius: 18px;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #fbbf24;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.38);
+    }
+    h1 { margin: 0; font-size: 1.4rem; font-weight: 900; }
+    p { margin: 0; font-size: 0.88rem; color: #98b2c9; line-height: 1.6; }
+    .btn {
+      width: 100%;
+      min-height: 46px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      font: inherit;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #061121;
+    }
+    .btn-outline {
+      background: transparent;
+      border-color: rgba(148, 184, 214, 0.3);
+      color: #f1f7fc;
+    }
+    .hint {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <img class="icon" src="./icon-super-192.png" alt="APPLIX Admin" />
+    <span class="badge">تطبيق السوبر أدمن المستقل</span>
+    <h1>APPLIX Admin</h1>
+    <p>ثبّت هذه البوابة كتطبيق مستقل بملء الشاشة على هاتفك بأيقونة ذهبية مميزة عن تطبيق المدارس والطلاب.</p>
+
+    <button type="button" class="btn btn-gold" id="installSuperBtn">📲 تثبيت تطبيق السوبر أدمن</button>
+    <div class="hint" id="manualHint" hidden>
+      اضغط على قائمة المتصفح <strong>⋮</strong> بالأعلى ثم اختر <strong>تثبيت التطبيق (Install app)</strong>.
+    </div>
+    <a class="btn btn-outline" href="./index.html?portal=super">دخول مباشر عبر المتصفح ←</a>
+  </main>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("./sw.js").catch(function () {});
+      });
+    }
+
+    var deferredPrompt = null;
+    var installBtn = document.getElementById("installSuperBtn");
+    var manualHint = document.getElementById("manualHint");
+
+    window.addEventListener("beforeinstallprompt", function (e) {
+      e.preventDefault();
+      deferredPrompt = e;
+      manualHint.hidden = true;
+    });
+
+    installBtn.addEventListener("click", async function () {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+      } else {
+        manualHint.hidden = false;
+      }
+    });
+  </script>
+</body>
+</html>
