@@ -1,16 +1,16 @@
 {
   "id": "./super.html",
-  "name": "APPLIX Admin — بوابة السوبر أدمن",
+  "name": "APPLIX Super Admin",
   "short_name": "APPLIX Admin",
-  "description": "لوحة التحكم المركزية للسوبر أدمن — منصة APPLIX",
+  "description": "لوحة التحكم الرئيسية للسوبر أدمن — منصة APPLIX",
   "start_url": "./super.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
+  "dir": "rtl",
+  "lang": "ar",
   "background_color": "#061121",
   "theme_color": "#061121",
-  "lang": "ar",
-  "dir": "rtl",
   "icons": [
     {
       "src": "./icon-super-192.png",
