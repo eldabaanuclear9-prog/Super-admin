@@ -1,0 +1,22 @@
+{
+  "id": "./index.html",
+  "name": "APPLIX — منصة مدارس التكنولوجيا التطبيقية",
+  "short_name": "APPLIX",
+  "description": "المنصة التعليمية الشاملة لمدارس التكنولوجيا التطبيقية",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#061121",
+  "theme_color": "#061121",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

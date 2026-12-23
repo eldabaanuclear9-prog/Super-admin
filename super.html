@@ -17,7 +17,7 @@
         window.matchMedia("(display-mode: standalone)").matches ||
         window.navigator.standalone === true;
       if (isStandalone) {
-        window.location.replace("./index.html?portal=super");
+        window.location.replace("./index.html?portal=super#/super-admin");
       }
     })();
   </script>
@@ -113,7 +113,7 @@
     <div class="hint" id="manualHint" hidden>
       اضغط على قائمة المتصفح <strong>⋮</strong> بالأعلى ثم اختر <strong>تثبيت التطبيق (Install app)</strong>.
     </div>
-    <a class="btn btn-outline" href="./index.html?portal=super">دخول مباشر عبر المتصفح ←</a>
+    <a class="btn btn-outline" href="./index.html?portal=super#/super-admin">دخول مباشر عبر المتصفح ←</a>
   </main>
 
   <script>
