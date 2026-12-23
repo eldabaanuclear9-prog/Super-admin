@@ -8,6 +8,18 @@
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <title>APPLIX — منصة مدارس التكنولوجيا التطبيقية</title>
 
+  <!-- إعدادات الربط بـ Supabase الخاصة بمنصة APPLIX -->
+  <script>
+    window.APPLIX_CONFIG = {
+      SUPABASE_URL: "https://ytwfccmnkxhwqekayehb.supabase.co",
+      SUPABASE_ANON_KEY: "sb_publishable_-zWpjjDu891mYLPV_ajjNg_kMC5l41X",
+      SCHOOL_EMAIL_DOMAIN: "accounts.applix.local",
+      AVATAR_BUCKET: "avatars",
+      SCHOOL_LOGO_BUCKET: "school-logos",
+      MANAGE_ACCOUNTS_FN: "manage-accounts"
+    };
+  </script>
+
   <!-- Fonts: Cairo (Arabic) + Plus Jakarta Sans (English Display) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1033,7 +1045,7 @@
 
         <div style="display:flex; justify-content:space-between; gap:8px; margin-top:16px; flex-wrap:wrap;">
           <button type="button" class="btn btn-outline btn-sm" id="backToLandingBtn">← الصفحة الرئيسية</button>
-          <button type="button" class="btn btn-gold btn-sm" id="quickDemoFromLoginBtn">تجربة فورية (Demo)</button>
+          <button type="button" class="btn btn-gold btn-sm" id="quickDemoFromLoginBtn">معاينة فورية</button>
         </div>
       </div>
     </section>
@@ -1232,7 +1244,7 @@
               <tbody id="bulkTableBody">
                 <tr>
                   <td colspan="6" style="text-align:center; color:var(--muted); padding:26px;">
-                    ارفع ملف Excel أو Word أو PDF (أو اضغط «تجربة بكشف أسماء جاهز») لتوليد الحسابات فورًا.
+                    ارفع ملف Excel أو Word أو PDF (أو اضغط «تحميل كشف أسماء تجريبي») لتوليد الحسابات فورًا.
                   </td>
                 </tr>
               </tbody>
@@ -1390,14 +1402,14 @@
   <script>
     /* =========================================================================
        1. SUPABASE CONFIGURATION
-       ضع بيانات مشروع Supabase الخاصة بك هنا للربط الفعلي، أو اتركها فارغة للعرض التجريبي
        ========================================================================= */
-    const SUPABASE_URL = "https://ytwfccmnkxhwqekayehb.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_-zWpjjDu891mYLPV_ajjNg_kMC5l41X";
-    const SCHOOL_EMAIL_DOMAIN = "applix.local"; // نفس نطاق تحويل الـ ID إلى بريد في مشروعك
-    const AVATAR_BUCKET = "avatars";
-    const SCHOOL_LOGO_BUCKET = "school-logos";
-    const MANAGE_ACCOUNTS_FN = "manage-accounts";
+    const _cfg = window.APPLIX_CONFIG || {};
+    const SUPABASE_URL = (_cfg.SUPABASE_URL || "https://ytwfccmnkxhwqekayehb.supabase.co").trim();
+    const SUPABASE_ANON_KEY = (_cfg.SUPABASE_ANON_KEY || "sb_publishable_-zWpjjDu891mYLPV_ajjNg_kMC5l41X").trim();
+    const SCHOOL_EMAIL_DOMAIN = (_cfg.SCHOOL_EMAIL_DOMAIN || "accounts.applix.local").trim();
+    const AVATAR_BUCKET = _cfg.AVATAR_BUCKET || "avatars";
+    const SCHOOL_LOGO_BUCKET = _cfg.SCHOOL_LOGO_BUCKET || "school-logos";
+    const MANAGE_ACCOUNTS_FN = _cfg.MANAGE_ACCOUNTS_FN || "manage-accounts";
 
     const isSupabaseConfigured =
       SUPABASE_URL.startsWith("https://") &&
@@ -1504,6 +1516,8 @@
       student: "طالب",
       teacher: "مدرس",
       admin: "مدير مدرسة",
+      school_admin: "مدير مدرسة",
+      assistant_admin: "مساعد إداري",
       super_admin: "سوبر أدمن"
     };
 
@@ -1606,7 +1620,7 @@
 
       // Role permissions for tabs
       const isSuper = u.role === "super_admin";
-      const isAdminOrSuper = u.role === "admin" || isSuper;
+      const isAdminOrSuper = u.role === "admin" || u.role === "school_admin" || isSuper;
       $("navBulkBtn").hidden = !isAdminOrSuper;
       $("navLogoMgrBtn").hidden = !isSuper;
       $("demoRoleBar").hidden = !state.demoMode;
@@ -1700,6 +1714,28 @@
       showToast(`تم التبديل إلى حساب: ${ROLE_LABELS[role]}`);
     }
 
+    function idToInternalEmail(rawId) {
+      const cleaned = String(rawId || "").trim().toLowerCase().replace(/[^a-z0-9._-]/g, "");
+      return `${cleaned}@${SCHOOL_EMAIL_DOMAIN}`;
+    }
+
+    async function resolveSchoolLogoUrl(logoPath) {
+      if (!logoPath) return "";
+      if (logoPath.startsWith("http://") || logoPath.startsWith("https://")) return logoPath;
+      // Try public school-logos bucket first if uploaded via new flow
+      if (!logoPath.startsWith("school-logos/")) {
+        const { data: pub } = sb.storage.from(SCHOOL_LOGO_BUCKET).getPublicUrl(logoPath);
+        if (pub?.publicUrl) return pub.publicUrl;
+      }
+      // Fallback to signed URL from legacy applix-files bucket
+      try {
+        const { data } = await sb.storage.from("applix-files").createSignedUrl(logoPath, 3600);
+        if (data?.signedUrl) return data.signedUrl;
+      } catch (_) {}
+      const { data: pub2 } = sb.storage.from(SCHOOL_LOGO_BUCKET).getPublicUrl(logoPath);
+      return pub2?.publicUrl || "";
+    }
+
     async function handleRealLogin(identifier, password) {
       if (!sb) {
         showToast("لم يتم ربط مفاتيح Supabase بعد — تم فتح وضع العرض التجريبي.", false);
@@ -1709,7 +1745,7 @@
 
       const email = identifier.includes("@")
         ? identifier.trim().toLowerCase()
-        : `${identifier.trim().toLowerCase()}@${SCHOOL_EMAIL_DOMAIN}`;
+        : idToInternalEmail(identifier);
 
       const { data, error } = await sb.auth.signInWithPassword({ email, password });
       if (error) throw error;
@@ -1718,24 +1754,63 @@
     }
 
     async function loadSupabaseSessionProfile(authUser) {
-      const { data: profile, error } = await sb
-        .from("profiles")
-        .select("*")
-        .eq("user_id", authUser.id)
-        .single();
+      const uid = authUser.id;
+      const [uRes, pRes, mRes, schRes] = await Promise.all([
+        sb.from("users").select("id, platform_code, is_super_admin, global_status").eq("id", uid).maybeSingle(),
+        sb.from("profiles").select("*").eq("user_id", uid).maybeSingle(),
+        sb.from("school_memberships").select("id, school_id, role, membership_status, schools(*)").eq("user_id", uid).eq("membership_status", "active"),
+        sb.from("schools").select("*").order("created_at")
+      ]);
 
-      if (error) throw error;
+      const userRec = uRes.data || {};
+      const profile = pRes.data || {};
+      const memberships = mRes.data || [];
+      const schoolsList = schRes.data || [];
 
-      // Fetch schools list
-      const { data: schoolsList } = await sb.from("schools").select("*").order("name");
-      if (schoolsList && schoolsList.length) {
-        state.schools = schoolsList.map((s) => ({
+      if (schoolsList.length) {
+        state.schools = await Promise.all(schoolsList.map(async (s) => ({
           id: s.id,
-          name: s.name,
-          short_name: s.code || s.short_name || s.name.slice(0, 12),
-          logo_url: s.logo_url || "",
+          name: s.name_ar || s.name || s.name_en || "مدرسة APPLIX",
+          short_name: (s.slug || s.name_en || s.name_ar || "APPLIX").slice(0, 14).toUpperCase(),
+          logo_url: await resolveSchoolLogoUrl(s.logo_path || s.logo_url || ""),
           logo_shape: s.logo_shape || "circle"
-        }));
+        })));
+      }
+
+      // Determine active role from users + school_memberships
+      let role = "student";
+      if (userRec.is_super_admin) {
+        role = "super_admin";
+      } else if (memberships.some((m) => m.role === "school_admin")) {
+        role = "school_admin";
+      } else if (memberships.some((m) => m.role === "assistant_admin")) {
+        role = "assistant_admin";
+      } else if (memberships.some((m) => m.role === "teacher")) {
+        role = "teacher";
+      } else if (memberships.some((m) => m.role === "student")) {
+        role = "student";
+      } else if (profile.role) {
+        role = profile.role;
+      }
+
+      const activeSchoolId = memberships[0]?.school_id || profile.school_id || state.schools[0]?.id;
+
+      // Fetch points & rank from school_leaderboards_view if student
+      let points = 0;
+      let rank = role === "student" ? "#—" : (ROLE_LABELS[role] || role);
+      if (role === "student" && activeSchoolId) {
+        try {
+          const { data: lb } = await sb
+            .from("school_leaderboards_view")
+            .select("total_points, school_rank")
+            .eq("school_id", activeSchoolId)
+            .eq("student_user_id", uid)
+            .maybeSingle();
+          if (lb) {
+            points = lb.total_points || 0;
+            rank = lb.school_rank ? `#${lb.school_rank}` : "#—";
+          }
+        } catch (_) {}
       }
 
       let avatarUrl = "";
@@ -1750,14 +1825,14 @@
 
       state.demoMode = false;
       state.user = {
-        user_id: authUser.id,
-        role: profile.role || "student",
-        display_id: profile.login_id || profile.student_code || authUser.email.split("@")[0].toUpperCase(),
-        full_name_ar: profile.full_name || profile.name || "مستخدم APPLIX",
-        full_name_en: profile.full_name_en || profile.english_name || "",
-        school_id: profile.school_id || state.schools[0]?.id,
-        points: profile.points || 0,
-        rank: profile.rank || "#1",
+        user_id: uid,
+        role,
+        display_id: userRec.platform_code || authUser.email.split("@")[0].toUpperCase(),
+        full_name_ar: profile.full_name_ar || profile.full_name || "مستخدم APPLIX",
+        full_name_en: profile.full_name_en || "",
+        school_id: activeSchoolId,
+        points,
+        rank,
         avatar_url: avatarUrl
       };
 
@@ -1829,7 +1904,7 @@
 
           const { error: dbErr } = await sb
             .from("schools")
-            .update({ logo_url: finalLogoUrl, logo_shape: school.logo_shape })
+            .update({ logo_path: finalLogoUrl, logo_shape: school.logo_shape })
             .eq("id", school.id);
           if (dbErr) throw dbErr;
         } else if (state.pendingSchoolLogoDataUrl) {
@@ -1904,7 +1979,7 @@
             finalAvatarUrl = pub.publicUrl;
           }
 
-          const payload = { full_name: nameAr, full_name_en: nameEn };
+          const payload = { full_name_ar: nameAr, full_name_en: nameEn };
           if (avatarPathToSave) payload.avatar_path = avatarPathToSave;
 
           const { error: dbErr } = await sb
@@ -1912,16 +1987,7 @@
             .update(payload)
             .eq("user_id", state.user.user_id);
 
-          if (dbErr) {
-            // Fallback if full_name_en column isn't added yet: update avatar_path & full_name only
-            const fallbackPayload = { full_name: nameAr };
-            if (avatarPathToSave) fallbackPayload.avatar_path = avatarPathToSave;
-            const { error: retryErr } = await sb
-              .from("profiles")
-              .update(fallbackPayload)
-              .eq("user_id", state.user.user_id);
-            if (retryErr) throw retryErr;
-          }
+          if (dbErr) throw dbErr;
         } else if (state.pendingAvatarDataUrl) {
           finalAvatarUrl = state.pendingAvatarDataUrl;
         }
@@ -2069,7 +2135,7 @@
 
       if (!state.bulkRows.length) {
         tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--muted); padding:26px;">
-          ارفع ملف Excel أو Word أو PDF (أو اضغط «تجربة بكشف أسماء جاهز») لتوليد الحسابات فورًا.
+          ارفع ملف Excel أو Word أو PDF (أو اضغط «تحميل كشف أسماء تجريبي») لتوليد الحسابات فورًا.
         </td></tr>`;
         return;
       }
@@ -2179,20 +2245,34 @@
 
         if (!state.demoMode && sb) {
           try {
-            const { error } = await sb.functions.invoke(MANAGE_ACCOUNTS_FN, {
-              body: {
-                action: "create",
-                login_id: row.login_id,
-                email: `${row.login_id.toLowerCase()}@${SCHOOL_EMAIL_DOMAIN}`,
-                password: row.password,
-                full_name: row.name,
-                national_id: row.national_id || null,
-                role: row.role || $("bulkRoleSelect").value,
-                school_id: school?.id
-              }
+            const { data: { session } } = await sb.auth.getSession();
+            if (!session) throw new Error("انتهت الجلسة");
+            const rType = row.role || $("bulkRoleSelect").value;
+            const actionName =
+              rType === "teacher"
+                ? "create_teacher"
+                : (rType === "admin" || rType === "school_admin")
+                ? "create_school_admin"
+                : "create_student";
+
+            const res = await fetch(`${SUPABASE_URL}/functions/v1/${MANAGE_ACCOUNTS_FN}`, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${session.access_token}`,
+                apikey: SUPABASE_ANON_KEY
+              },
+              body: JSON.stringify({
+                action: actionName,
+                school_id: school?.id,
+                full_name_ar: row.name,
+                platform_code: row.login_id,
+                password: row.password
+              })
             });
-            row.status = error ? "تعذر الإنشاء" : "تم الإنشاء";
-          } catch {
+            const resData = await res.json().catch(() => ({}));
+            row.status = res.ok ? "تم الإنشاء" : (resData.error ? `تعذر: ${resData.error}` : "تعذر الإنشاء");
+          } catch (e) {
             row.status = "تعذر الإنشاء";
           }
         } else {
