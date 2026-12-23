@@ -1,0 +1,2614 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#061121" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <title>APPLIX — منصة مدارس التكنولوجيا التطبيقية</title>
+
+  <!-- Fonts: Cairo (Arabic) + Plus Jakarta Sans (English Display) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- External Libraries (Supabase + Bulk Excel/Word/PDF Import & Export) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+  <style>
+    :root {
+      --bg-deep: #050e1c;
+      --bg-main: #061121;
+      --bg-card: rgba(11, 27, 47, 0.88);
+      --bg-card-solid: #0b1b2f;
+      --bg-input: rgba(6, 17, 33, 0.85);
+      --border: rgba(148, 184, 214, 0.16);
+      --border-glow: rgba(24, 210, 189, 0.42);
+      --teal: #18d2bd;
+      --teal-dark: #0ea59a;
+      --blue: #2563eb;
+      --blue-bright: #3b82f6;
+      --gold: #f59e0b;
+      --gold-soft: rgba(245, 158, 11, 0.15);
+      --danger: #ef4444;
+      --success: #10b981;
+      --text: #f1f7fc;
+      --muted: #93adc6;
+      --radius: 18px;
+      --shadow: 0 18px 42px rgba(0, 0, 0, 0.42);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: "Cairo", system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      background-color: var(--bg-main);
+      background-image:
+        radial-gradient(ellipse 85% 45% at 50% 0%, rgba(24, 210, 189, 0.13), transparent 65%),
+        radial-gradient(ellipse 60% 40% at 85% 90%, rgba(37, 99, 235, 0.12), transparent 65%),
+        linear-gradient(rgba(24, 210, 189, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(24, 210, 189, 0.035) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 34px 34px, 34px 34px;
+      overflow-x: hidden;
+    }
+
+    .en-font {
+      font-family: "Plus Jakarta Sans", "Cairo", sans-serif;
+      letter-spacing: 0.02em;
+    }
+
+    [hidden] { display: none !important; }
+
+    /* ================= TOP HEADER ================= */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      background: rgba(6, 17, 33, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(145deg, #091b33, #0e2c46);
+      border: 1px solid var(--border-glow);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 18px rgba(24, 210, 189, 0.22);
+      flex-shrink: 0;
+    }
+
+    .brand-icon svg { width: 28px; height: 28px; }
+    .brand-text { display: flex; flex-direction: column; line-height: 1.1; }
+    .brand-title {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-weight: 800;
+      font-size: 1.12rem;
+      letter-spacing: 0.08em;
+      color: #fff;
+    }
+    .brand-sub {
+      font-size: 0.7rem;
+      color: var(--teal);
+      font-weight: 700;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.34);
+      color: #6ee7b7;
+      white-space: nowrap;
+    }
+    .status-pill.demo {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.38);
+      color: #fcd34d;
+    }
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 8px currentColor;
+    }
+
+    .avatar-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 10px 4px 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+    .avatar-chip:hover { border-color: var(--teal); }
+    .avatar-chip img, .avatar-fallback {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid var(--teal);
+    }
+    .avatar-fallback {
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, #0d2b45, #18d2bd);
+      color: #061121;
+      font-weight: 900;
+      font-size: 0.82rem;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: 0.2s;
+    }
+    .icon-btn:hover { border-color: var(--teal); color: var(--teal); }
+
+    /* ================= LAYOUT & COMMON UI ================= */
+    .container {
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 20px 16px 80px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .card-gold {
+      border-color: rgba(245, 158, 11, 0.38);
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.06), rgba(11, 27, 47, 0.92));
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      font: inherit;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      text-decoration: none;
+    }
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--teal), #0ea5e9);
+      color: #051120;
+      box-shadow: 0 8px 22px rgba(24, 210, 189, 0.26);
+    }
+    .btn-primary:hover { box-shadow: 0 10px 28px rgba(24, 210, 189, 0.42); }
+
+    .btn-blue {
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      color: #fff;
+      box-shadow: 0 8px 22px rgba(37, 99, 235, 0.3);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #061121;
+    }
+
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.03);
+      border-color: var(--border);
+      color: var(--text);
+    }
+    .btn-outline:hover { border-color: var(--teal); color: var(--teal); }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.38);
+      color: #fca5a5;
+    }
+
+    .btn-sm { min-height: 36px; padding: 0 12px; font-size: 0.82rem; border-radius: 10px; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 13px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      border: 1px solid rgba(24, 210, 189, 0.35);
+      background: rgba(24, 210, 189, 0.1);
+      color: var(--teal);
+    }
+    .badge-gold {
+      border-color: rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.14);
+      color: #fbbf24;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+    .field label { font-size: 0.85rem; font-weight: 700; color: #cde0f2; }
+    .input, select.input {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .input:focus {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(24, 210, 189, 0.14);
+    }
+
+    .input-wrap { position: relative; display: flex; align-items: center; }
+    .input-wrap .input { padding-left: 44px; }
+    .eye-btn {
+      position: absolute;
+      left: 8px;
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 6px;
+      font-size: 1rem;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    @media (max-width: 780px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    /* ================= LANDING PAGE ================= */
+    .landing-hero {
+      position: relative;
+      text-align: center;
+      padding: 34px 16px 26px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .ax-orbit-stage {
+      position: relative;
+      width: 156px;
+      height: 156px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 4px;
+    }
+
+    .orbit-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 1.5px dashed rgba(24, 210, 189, 0.45);
+      animation: spinCW 22s linear infinite;
+    }
+    .orbit-ring-inner {
+      position: absolute;
+      inset: 14px;
+      border-radius: 50%;
+      border: 2px dotted rgba(59, 130, 246, 0.65);
+      animation: spinCCW 14s linear infinite;
+    }
+    .ax-core {
+      position: relative;
+      z-index: 2;
+      width: 96px;
+      height: 96px;
+      border-radius: 26px;
+      background: linear-gradient(145deg, #091d36, #0d2f49);
+      border: 1.5px solid rgba(24, 210, 189, 0.55);
+      box-shadow: 0 0 36px rgba(24, 210, 189, 0.3);
+      display: grid;
+      place-items: center;
+      animation: floatY 4.5s ease-in-out infinite;
+    }
+    .ax-core svg { width: 62px; height: 62px; }
+
+    .hero-title {
+      margin: 0;
+      font-size: clamp(1.85rem, 5vw, 3rem);
+      font-weight: 900;
+      line-height: 1.25;
+      max-width: 780px;
+    }
+    .gradient-text {
+      background: linear-gradient(135deg, #ffffff 15%, var(--teal) 60%, #38bdf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero-desc {
+      margin: 0;
+      max-width: 640px;
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1.75;
+    }
+
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 6px;
+    }
+
+    .stats-strip {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin: 26px 0;
+    }
+    @media (max-width: 720px) { .stats-strip { grid-template-columns: repeat(2, 1fr); } }
+    .stat-box {
+      background: rgba(11, 27, 47, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 12px;
+      text-align: center;
+    }
+    .stat-num {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--teal);
+    }
+    .stat-label { font-size: 0.8rem; color: var(--muted); font-weight: 700; margin-top: 2px; }
+
+    .feature-card {
+      background: rgba(11, 27, 47, 0.78);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .feature-card:hover { transform: translateY(-4px); border-color: var(--border-glow); }
+    .feature-ico {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(24, 210, 189, 0.12);
+      border: 1px solid rgba(24, 210, 189, 0.28);
+      display: grid;
+      place-items: center;
+      font-size: 1.3rem;
+    }
+    .feature-card h3 { margin: 2px 0 0; font-size: 1rem; font-weight: 800; }
+    .feature-card p { margin: 0; font-size: 0.85rem; color: var(--muted); line-height: 1.65; }
+
+    /* ================= ROTATING RINGS SCHOOL LOGO HERO ================= */
+    .school-hero {
+      position: relative;
+      text-align: center;
+      padding: 28px 16px 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      background:
+        radial-gradient(circle at 50% 34%, rgba(24, 210, 189, 0.16), transparent 58%),
+        var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      margin-bottom: 18px;
+      overflow: hidden;
+    }
+
+    .rings-stage {
+      position: relative;
+      width: 220px;
+      height: 220px;
+      display: grid;
+      place-items: center;
+    }
+    .rings-stage.compact { width: 185px; height: 185px; }
+
+    .ring-outer {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 1.5px dashed rgba(24, 210, 189, 0.48);
+      animation: spinCW 26s linear infinite;
+    }
+    .ring-mid {
+      position: absolute;
+      inset: 16px;
+      border-radius: 50%;
+      border: 2px solid rgba(24, 210, 189, 0.28);
+      border-top-color: var(--teal);
+      border-bottom-color: #38bdf8;
+      animation: spinCCW 12s linear infinite;
+      box-shadow: 0 0 24px rgba(24, 210, 189, 0.2);
+    }
+    .ring-dots {
+      position: absolute;
+      inset: 30px;
+      border-radius: 50%;
+      border: 2px dotted rgba(24, 210, 189, 0.72);
+      animation: spinCW 18s linear infinite;
+    }
+
+    .school-logo-frame {
+      position: relative;
+      z-index: 3;
+      width: 122px;
+      height: 122px;
+      background: radial-gradient(circle, #0e2c44 0%, #071728 100%);
+      border: 2.5px solid rgba(24, 210, 189, 0.75);
+      box-shadow: 0 0 32px rgba(24, 210, 189, 0.32), inset 0 0 18px rgba(24, 210, 189, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      transition: border-radius 0.35s ease, padding 0.35s ease, transform 0.35s ease;
+    }
+    .rings-stage.compact .school-logo-frame { width: 102px; height: 102px; }
+
+    /* Circle Logo Mode */
+    .school-logo-frame.shape-circle {
+      border-radius: 50%;
+      padding: 6px;
+    }
+    .school-logo-frame.shape-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+
+    /* Square Logo Mode (No Cropping!) */
+    .school-logo-frame.shape-square {
+      border-radius: 20px;
+      padding: 10px;
+      background: linear-gradient(145deg, rgba(13, 38, 62, 0.96), rgba(6, 17, 33, 0.98));
+    }
+    .school-logo-frame.shape-square img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 10px;
+    }
+
+    .school-logo-placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      color: var(--teal);
+      font-weight: 800;
+      font-size: 0.74rem;
+      text-align: center;
+      padding: 6px;
+    }
+
+    .student-id-banner {
+      width: 100%;
+      max-width: 680px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: rgba(6, 17, 33, 0.76);
+      border: 1px solid rgba(24, 210, 189, 0.28);
+      text-align: right;
+    }
+
+    .student-identity {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .student-avatar-lg {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2.5px solid var(--teal);
+      box-shadow: 0 0 18px rgba(24, 210, 189, 0.35);
+      flex-shrink: 0;
+    }
+    .student-avatar-lg.fallback {
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, #18d2bd, #2563eb);
+      color: #061121;
+      font-weight: 900;
+      font-size: 1.35rem;
+    }
+
+    .student-name-ar { font-size: 1.08rem; font-weight: 900; color: #fff; }
+    .student-name-en {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--teal);
+      direction: ltr;
+      display: inline-block;
+    }
+
+    .student-metrics {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .metric-pill {
+      padding: 7px 12px;
+      border-radius: 12px;
+      background: rgba(24, 210, 189, 0.09);
+      border: 1px solid rgba(24, 210, 189, 0.24);
+      text-align: center;
+      min-width: 78px;
+    }
+    .metric-pill strong { display: block; font-size: 1rem; color: #fff; }
+    .metric-pill span { font-size: 0.72rem; color: var(--muted); font-weight: 700; }
+
+    /* ================= TABS & NAVIGATION ================= */
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      padding: 6px;
+      background: rgba(11, 27, 47, 0.76);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+    }
+    .tab-btn {
+      flex: 1 1 auto;
+      min-height: 40px;
+      padding: 8px 14px;
+      border: none;
+      border-radius: 11px;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: 0.2s;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(24, 210, 189, 0.2), rgba(37, 99, 235, 0.2));
+      color: #fff;
+      border: 1px solid var(--border-glow);
+    }
+
+    /* ================= SHAPE SELECTOR (SUPER ADMIN) ================= */
+    .shape-picker {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin: 10px 0 14px;
+    }
+    .shape-opt {
+      padding: 12px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: rgba(6, 17, 33, 0.75);
+      color: var(--text);
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      transition: 0.2s;
+    }
+    .shape-opt.active {
+      border-color: var(--teal);
+      background: rgba(24, 210, 189, 0.14);
+      box-shadow: 0 0 18px rgba(24, 210, 189, 0.2);
+    }
+    .shape-glyph-circle {
+      width: 30px; height: 30px; border-radius: 50%;
+      border: 2.5px solid var(--teal);
+    }
+    .shape-glyph-square {
+      width: 30px; height: 30px; border-radius: 7px;
+      border: 2.5px solid var(--teal);
+    }
+
+    /* ================= BULK IMPORT 3 BOXES & 3 EXPORTS ================= */
+    .dropzone {
+      border: 1.5px dashed rgba(148, 184, 214, 0.34);
+      border-radius: 16px;
+      padding: 18px 14px;
+      text-align: center;
+      background: rgba(6, 17, 33, 0.65);
+      cursor: pointer;
+      transition: 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .dropzone:hover {
+      border-color: var(--teal);
+      background: rgba(24, 210, 189, 0.07);
+      transform: translateY(-2px);
+    }
+    .dropzone input[type="file"] { display: none; }
+    .ico { flex-shrink: 0; vertical-align: middle; }
+    .feature-ico { color: var(--teal); }
+    .drop-ico {
+      width: 48px;
+      height: 48px;
+      border-radius: 13px;
+      background: rgba(24, 210, 189, 0.1);
+      border: 1px solid rgba(24, 210, 189, 0.28);
+      color: var(--teal);
+      display: grid;
+      place-items: center;
+    }
+    .eye-btn { display: grid; place-items: center; }
+    .drop-title { font-size: 0.94rem; font-weight: 800; color: #fff; }
+    .drop-sub { font-size: 0.76rem; color: var(--muted); }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-top: 14px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 620px;
+      font-size: 0.85rem;
+    }
+    th, td {
+      padding: 10px 12px;
+      text-align: right;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      background: rgba(24, 210, 189, 0.1);
+      color: var(--teal);
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    tr:hover td { background: rgba(255, 255, 255, 0.025); }
+    .code-chip {
+      font-family: "Plus Jakarta Sans", monospace;
+      direction: ltr;
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 7px;
+      background: rgba(37, 99, 235, 0.18);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      color: #93c5fd;
+      font-weight: 700;
+      font-size: 0.82rem;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      margin-top: 10px;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--teal), #3b82f6);
+      transition: width 0.25s ease;
+    }
+
+    /* ================= PROFILE AVATAR UPLOAD ================= */
+    .profile-avatar-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      padding: 16px;
+      border-radius: 16px;
+      background: rgba(6, 17, 33, 0.65);
+      border: 1px solid var(--border);
+    }
+    .profile-avatar-preview {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid var(--teal);
+      box-shadow: 0 0 24px rgba(24, 210, 189, 0.32);
+    }
+    .strength-meter {
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    .strength-bar {
+      height: 100%;
+      width: 0%;
+      transition: width 0.2s, background 0.2s;
+    }
+
+    /* ================= DEMO ROLE SWITCHER BAR ================= */
+    .demo-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      border-radius: 14px;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      font-size: 0.82rem;
+    }
+    .demo-roles { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    /* ================= TOAST ================= */
+    .toast-wrap {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: min(92vw, 420px);
+      pointer-events: none;
+    }
+    .toast {
+      padding: 12px 16px;
+      border-radius: 13px;
+      background: rgba(11, 27, 47, 0.96);
+      border: 1px solid var(--teal);
+      color: #fff;
+      font-size: 0.88rem;
+      font-weight: 700;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      animation: fadeUp 0.22s ease;
+    }
+    .toast.err { border-color: var(--danger); color: #fecaca; }
+
+    /* ================= ANIMATIONS ================= */
+    @keyframes spinCW { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes spinCCW { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+    @keyframes floatY { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* ================= PRINT CREDENTIAL CARDS ================= */
+    #pdfExportTemplate {
+      position: fixed;
+      left: -99999px;
+      top: 0;
+      width: 794px;
+      background: #ffffff;
+      color: #0f172a;
+      padding: 24px;
+      font-family: "Cairo", sans-serif;
+      direction: rtl;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= TOP BAR (FIXED PLATFORM LOGO: APPLIX AX) ================= -->
+  <header class="topbar">
+    <a class="brand-box" id="brandHomeBtn" href="javascript:void(0)">
+      <div class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 36 36" fill="none">
+          <path d="M7 27L14 9L21 27" stroke="#F1F7FC" stroke-width="2.6" stroke-linecap="square"/>
+          <path d="M10.5 21H17.5" stroke="#18D2BD" stroke-width="2.4" stroke-linecap="square"/>
+          <path d="M21 9L29.5 27" stroke="#F1F7FC" stroke-width="2.4" stroke-linecap="square"/>
+          <path d="M29.5 9L26.5 15.2" stroke="#18D2BD" stroke-width="2.4" stroke-linecap="square"/>
+          <path d="M24 20.6L21 27" stroke="#18D2BD" stroke-width="2.4" stroke-linecap="square"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <span class="brand-title">APPLIX</span>
+        <span class="brand-sub">مدارس التكنولوجيا التطبيقية</span>
+      </div>
+    </a>
+
+    <div class="topbar-actions">
+      <span class="status-pill demo" id="connPill">
+        <span class="status-dot"></span>
+        <span id="connText">وضع العرض التجريبي</span>
+      </span>
+
+      <button type="button" class="avatar-chip" id="topProfileBtn" hidden>
+        <span class="avatar-fallback" id="topAvatarFallback">A</span>
+        <img id="topAvatarImg" alt="Avatar" hidden />
+        <span id="topUserName">حسابي</span>
+      </button>
+
+      <button type="button" class="icon-btn" id="topLogoutBtn" title="تسجيل الخروج" hidden><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></button>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ========================================================= -->
+    <!-- VIEW 1: PROFESSIONAL LANDING PAGE                         -->
+    <!-- ========================================================= -->
+    <section id="landingView">
+      <div class="landing-hero">
+        <div class="ax-orbit-stage">
+          <div class="orbit-ring"></div>
+          <div class="orbit-ring-inner"></div>
+          <div class="ax-core">
+            <svg viewBox="0 0 36 36" fill="none">
+              <path d="M7 27L14 9L21 27" stroke="#F1F7FC" stroke-width="2.7" stroke-linecap="square"/>
+              <path d="M10.5 21H17.5" stroke="#18D2BD" stroke-width="2.5" stroke-linecap="square"/>
+              <path d="M21 9L29.5 27" stroke="#F1F7FC" stroke-width="2.5" stroke-linecap="square"/>
+              <path d="M29.5 9L26.5 15.2" stroke="#18D2BD" stroke-width="2.5" stroke-linecap="square"/>
+              <path d="M24 20.6L21 27" stroke="#18D2BD" stroke-width="2.5" stroke-linecap="square"/>
+            </svg>
+          </div>
+        </div>
+
+        <span class="badge">منظومة إدارة مدارس التكنولوجيا التطبيقية</span>
+        <h1 class="hero-title">
+          منصة <span class="gradient-text en-font">APPLIX</span> الذكية للتعليم التطبيقي
+        </h1>
+        <p class="hero-desc">
+          بيئة رقمية موحّدة تجمع المدارس والطلاب والمدرسين والإدارة في منصة واحدة بهوية مخصصة لكل مدرسة،
+          مع إدارة ذكية للحسابات، تصحيح آمن، ومساعد ذكي يدعم مسيرتك التقنية.
+        </p>
+
+        <div class="hero-cta">
+          <button type="button" class="btn btn-primary" id="goLoginBtn">دخول بوابة المدارس</button>
+          <button type="button" class="btn btn-outline" id="startDemoBtn">معاينة فورية لجميع الصلاحيات</button>
+        </div>
+      </div>
+
+      <div class="stats-strip">
+        <div class="stat-box">
+          <div class="stat-num">100%</div>
+          <div class="stat-label">هوية مخصصة لكل مدرسة</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">4</div>
+          <div class="stat-label">بوابات ذكية متكاملة</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">3×3</div>
+          <div class="stat-label">استيراد وتصدير Excel/Word/PDF</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">PWA</div>
+          <div class="stat-label">تطبيق موبايل سريع ومستقل</div>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <article class="feature-card">
+          <div class="feature-ico"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg></div>
+          <h3>هوية مزدوجة ذكية</h3>
+          <p>شعار APPLIX ثابت أعلى المنصة، وشعار مدرستك يتألق داخل الحلقات الدوّارة بتكيّف تلقائي للدائري والمربع بدون قص.</p>
+        </article>
+        <article class="feature-card">
+          <div class="feature-ico"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg></div>
+          <h3>توليد الحسابات الجماعي</h3>
+          <p>ارفع كشف الطلاب بصيغة Excel أو Word أو PDF، والمنصة تولّد الـ ID وكلمات المرور وتصدّرها فورًا بنفس الصيغ الثلاث.</p>
+        </article>
+        <article class="feature-card">
+          <div class="feature-ico"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+          <h3>ملف شخصي موحّد للجميع</h3>
+          <p>تحكم كامل لكل طالب ومدرس ومدير وسوبر أدمن في صورته الشخصية، اسمه بالإنجليزية، وتغيير كلمة مروره بأمان.</p>
+        </article>
+        <article class="feature-card">
+          <div class="feature-ico"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+          <h3>أمان وعزل كامل للمدارس</h3>
+          <p>كل مدرسة تعمل داخل مساحتها المعزولة تمامًا بسياسات حماية Supabase RLS وتصحيح محمي للاختبارات.</p>
+        </article>
+        <article class="feature-card">
+          <div class="feature-ico"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg></div>
+          <h3>تجربة تجذب الطالب</h3>
+          <p>واجهة عصرية بألوان متناغمة، بطاقة هوية جذابة بالاسم العربي والإنجليزي، ونقاط تميّز ولوحة شرف تحفّز الإبداع.</p>
+        </article>
+        <article class="feature-card">
+          <div class="feature-ico"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg></div>
+          <h3>مساعد APPLIX الذكي (الدفعة 2)</h3>
+          <p>معلّم ذكي يشرح الدروس التقنية للطلاب، ومولّد اختبارات بالذكاء الاصطناعي يساعد المدرسين في ثوانٍ.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 2: LOGIN SCREEN (SCHOOL PORTAL & SUPER ADMIN PORTAL) -->
+    <!-- ========================================================= -->
+    <section id="loginView" hidden>
+      <div class="card" id="loginCard" style="max-width: 460px; margin: 24px auto;">
+        <div style="text-align:center; margin-bottom:18px;">
+          <span class="badge" id="loginPortalBadge">بوابة المدارس (طلاب / مدرسون / إدارة)</span>
+          <h2 style="margin:12px 0 4px; font-size:1.5rem; font-weight:900;">تسجيل الدخول — APPLIX</h2>
+          <p id="loginPortalHint" style="margin:0; font-size:0.86rem; color:var(--muted);">
+            أدخل الـ ID وكلمة المرور للدخول مباشرة إلى مدرستك
+          </p>
+        </div>
+
+        <form id="loginForm">
+          <div class="field">
+            <label id="loginIdLabel" for="loginIdentifier">الرقم التعريفي (ID)</label>
+            <input class="input en-font" id="loginIdentifier" type="text" placeholder="STU-001 أو TCH-001 أو ADM-001" required autocomplete="username" />
+          </div>
+
+          <div class="field">
+            <label for="loginPassword">كلمة المرور</label>
+            <div class="input-wrap">
+              <input class="input" id="loginPassword" type="password" placeholder="أدخل كلمة المرور" required autocomplete="current-password" />
+              <button type="button" class="eye-btn" data-toggle-pass="loginPassword"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-blue" style="width:100%;" id="loginSubmitBtn">دخول</button>
+        </form>
+
+        <div style="display:flex; justify-content:space-between; gap:8px; margin-top:16px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline btn-sm" id="backToLandingBtn">← الصفحة الرئيسية</button>
+          <button type="button" class="btn btn-gold btn-sm" id="quickDemoFromLoginBtn">تجربة فورية (Demo)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 3: AUTHENTICATED APPLICATION SHELL                   -->
+    <!-- ========================================================= -->
+    <section id="appView" hidden>
+
+      <!-- Demo Mode Role Switcher (Visible when Supabase Keys aren't configured yet or in Demo) -->
+      <div class="demo-bar" id="demoRoleBar" hidden>
+        <div>
+          <strong>وضع المعاينة التفاعلية:</strong> جرّب التنقل بين جميع الأدوار فورًا:
+        </div>
+        <div class="demo-roles">
+          <button type="button" class="btn btn-sm btn-outline" data-demo-role="student">طالب</button>
+          <button type="button" class="btn btn-sm btn-outline" data-demo-role="teacher">مدرس</button>
+          <button type="button" class="btn btn-sm btn-outline" data-demo-role="admin">مدير مدرسة</button>
+          <button type="button" class="btn btn-sm btn-gold" data-demo-role="super_admin">سوبر أدمن</button>
+        </div>
+      </div>
+
+      <!-- Main Navigation Tabs -->
+      <nav class="nav-tabs" id="appTabs">
+        <button type="button" class="tab-btn active" data-tab="homeTab"><svg class="ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg> الرئيسية</button>
+        <button type="button" class="tab-btn" data-tab="bulkTab" id="navBulkBtn" hidden><svg class="ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> توليد الحسابات</button>
+        <button type="button" class="tab-btn" data-tab="logoManagerTab" id="navLogoMgrBtn" hidden><svg class="ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg> شعارات المدارس</button>
+        <button type="button" class="tab-btn" data-tab="profileTab"><svg class="ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> حسابي</button>
+      </nav>
+
+      <!-- ============== TAB 1: HOME (DUAL LOGO HERO + SCHOOL PORTAL) ============== -->
+      <div id="homeTab" class="tab-panel">
+        <div class="school-hero">
+          <!-- Rotating Rings with Dynamic School Logo (Circle / Square) -->
+          <div class="rings-stage">
+            <div class="ring-outer"></div>
+            <div class="ring-mid"></div>
+            <div class="ring-dots"></div>
+            <div class="school-logo-frame shape-circle" id="heroSchoolLogoFrame">
+              <img id="heroSchoolLogoImg" alt="شعار المدرسة" hidden />
+              <div class="school-logo-placeholder" id="heroSchoolLogoPlaceholder">
+                <svg class="ico" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 19 6 19 18 12 22 5 18 5 6 12 2"/><circle cx="12" cy="12" r="3"/></svg>
+                <span id="heroSchoolShort">APPLIX</span>
+              </div>
+            </div>
+          </div>
+
+          <span class="badge" id="heroSchoolBadge">مدرسة الضبعة الفنية المتقدمة لتكنولوجيا الطاقة النووية</span>
+          <h2 style="margin:0; font-size:clamp(1.35rem, 3.8vw, 2rem); font-weight:900;" id="heroWelcomeTitle">
+            مرحبًا بك في بوابة مدرستك
+          </h2>
+
+          <!-- Attractive Identity Banner (Arabic + English Name + Avatar + Metrics) -->
+          <div class="student-id-banner">
+            <div class="student-identity">
+              <img id="bannerAvatarImg" class="student-avatar-lg" alt="الصورة الشخصية" hidden />
+              <div id="bannerAvatarFallback" class="student-avatar-lg fallback">Y</div>
+              <div>
+                <div class="student-name-ar" id="bannerNameAr">يوسف محمد أحمد</div>
+                <div class="student-name-en" id="bannerNameEn">Youssef Mohamed</div>
+                <div style="margin-top:4px; display:flex; gap:6px; flex-wrap:wrap;">
+                  <span class="badge" style="padding:2px 9px; font-size:0.72rem;" id="bannerRoleBadge">طالب</span>
+                  <span class="code-chip" id="bannerUserId">STU-2026-001</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="student-metrics">
+              <div class="metric-pill">
+                <strong id="bannerPoints">1,250</strong>
+                <span>نقطة تميّز</span>
+              </div>
+              <div class="metric-pill">
+                <strong id="bannerRank">#3</strong>
+                <span>ترتيب المدرسة</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Role Shortcuts -->
+        <div class="grid-3">
+          <div class="feature-card">
+            <div class="feature-ico"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+            <h3>المكتبة والمحاضرات</h3>
+            <p>الكتب الدراسية والمذكرات والمراجعات بصيغة PDF لجميع الصفوف والتخصصات.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-ico"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6M9 16h4"/></svg></div>
+            <h3>الاختبارات والواجبات</h3>
+            <p>اختبارات إلكترونية بتصحيح فوري آمن ومتابعة دقيقة لدرجاتك وتقدمك.</p>
+          </div>
+          <div class="feature-card" style="cursor:pointer;" onclick="switchTab('profileTab')">
+            <div class="feature-ico"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/></svg></div>
+            <h3>تخصيص ملفك الشخصي</h3>
+            <p>ارفع صورتك الشخصية، عدّل اسمك بالإنجليزية، وغيّر كلمة مرورك في ثوانٍ ←</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============== TAB 2: BULK ACCOUNT GENERATOR (3 IN -> 3 OUT) ============== -->
+      <div id="bulkTab" class="tab-panel" hidden>
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+            <div>
+              <span class="badge">الاستيراد والتوليد التلقائي للحسابات</span>
+              <h2 style="margin:8px 0 4px; font-size:1.3rem;">رفع كشف الطلاب وتوليد الـ ID وكلمات المرور</h2>
+              <p style="margin:0; font-size:0.85rem; color:var(--muted);">
+                اختر أي صيغة من الصيغ الثلاث لرفع الأسماء (أو الاسم + الرقم القومي)، ثم ولّد الحسابات وصدّرها بالصيغة التي تفضلها.
+              </p>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" id="loadSampleStudentsBtn">تحميل كشف أسماء تجريبي</button>
+          </div>
+
+          <!-- 3 Dedicated Upload Areas: Excel / Word / PDF -->
+          <div class="grid-3">
+            <label class="dropzone" for="uploadExcelInput">
+              <input type="file" id="uploadExcelInput" accept=".xlsx,.xls,.csv" />
+              <span class="drop-ico"><svg class="ico" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M8 13h8M8 17h8M12 13v4"/></svg></span>
+              <span class="drop-title">رفع ملف Excel</span>
+              <span class="drop-sub">يدعم .xlsx و .xls و .csv</span>
+            </label>
+
+            <label class="dropzone" for="uploadWordInput">
+              <input type="file" id="uploadWordInput" accept=".docx" />
+              <span class="drop-ico"><svg class="ico" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M8 13h8M8 17h5"/></svg></span>
+              <span class="drop-title">رفع ملف Word</span>
+              <span class="drop-sub">يدعم جداول وقوائم .docx</span>
+            </label>
+
+            <label class="dropzone" for="uploadPdfInput">
+              <input type="file" id="uploadPdfInput" accept=".pdf" />
+              <span class="drop-ico"><svg class="ico" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15h6"/></svg></span>
+              <span class="drop-title">رفع ملف PDF</span>
+              <span class="drop-sub">استخراج تلقائي للأسماء من PDF نصّي</span>
+            </label>
+          </div>
+
+          <!-- Generation Settings -->
+          <div class="grid-3" style="margin-top:16px;">
+            <div class="field">
+              <label for="bulkRoleSelect">نوع الحسابات المولّدة</label>
+              <select class="input" id="bulkRoleSelect">
+                <option value="student">طالب (بادئة STU)</option>
+                <option value="teacher">مدرس (بادئة TCH)</option>
+                <option value="admin">إدارة مدرسة (بادئة ADM)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="bulkPrefixInput">بادئة الرقم التعريفي (Prefix)</label>
+              <input class="input en-font" id="bulkPrefixInput" value="STU-2026-" />
+            </div>
+            <div class="field">
+              <label for="bulkStartNumInput">بداية الترقيم</label>
+              <input class="input en-font" id="bulkStartNumInput" type="number" min="1" value="1" />
+            </div>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:4px;">
+            <button type="button" class="btn btn-primary" id="regenerateCredsBtn"><svg class="ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg> توليد / تحديث الـ IDs وكلمات المرور</button>
+            <button type="button" class="btn btn-blue" id="commitSupabaseBulkBtn"><svg class="ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg> إنشاء الحسابات فعليًا في Supabase</button>
+            <button type="button" class="btn btn-danger btn-sm" id="clearBulkBtn"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg> مسح الجدول</button>
+          </div>
+
+          <div id="bulkProgressBox" hidden style="margin-top:12px;">
+            <div style="display:flex; justify-content:space-between; font-size:0.82rem; font-weight:700;">
+              <span id="bulkProgressLabel">جاري إنشاء الحسابات...</span>
+              <span id="bulkProgressPct">0%</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" id="bulkProgressFill"></div></div>
+          </div>
+
+          <!-- 3 Dedicated Export Buttons: PDF / Excel / Word -->
+          <div style="margin-top:18px; padding-top:16px; border-top:1px solid var(--border); display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between;">
+            <strong style="font-size:0.9rem;">تصدير كشف بيانات الدخول الجاهز (<span id="bulkCountBadge">0</span> حساب):</strong>
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+              <button type="button" class="btn btn-gold btn-sm" id="exportPdfBtn"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> تصدير PDF (بطاقات للطباعة)</button>
+              <button type="button" class="btn btn-primary btn-sm" id="exportExcelBtn"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> تصدير Excel (.xlsx)</button>
+              <button type="button" class="btn btn-outline btn-sm" id="exportWordBtn"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> تصدير Word (.docx)</button>
+            </div>
+          </div>
+
+          <!-- Preview Table -->
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>اسم الطالب / المستخدم</th>
+                  <th>الرقم القومي (اختياري)</th>
+                  <th>الرقم التعريفي (ID)</th>
+                  <th>كلمة المرور</th>
+                  <th>الحالة</th>
+                </tr>
+              </thead>
+              <tbody id="bulkTableBody">
+                <tr>
+                  <td colspan="6" style="text-align:center; color:var(--muted); padding:26px;">
+                    ارفع ملف Excel أو Word أو PDF (أو اضغط «تجربة بكشف أسماء جاهز») لتوليد الحسابات فورًا.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============== TAB 3: SUPER ADMIN SCHOOL LOGO MANAGER ============== -->
+      <div id="logoManagerTab" class="tab-panel" hidden>
+        <div class="card card-gold">
+          <span class="badge badge-gold">لوحة السوبر أدمن — إدارة شعارات المدارس</span>
+          <h2 style="margin:10px 0 4px; font-size:1.35rem;">تخصيص شعار المدرسة وشكله داخل الحلقات الدوّارة</h2>
+          <p style="margin:0 0 18px; font-size:0.86rem; color:var(--muted);">
+            اختر المدرسة، حدّد هل الشعار <strong>دائري</strong> أم <strong>مربع</strong> مع معاينة فورية قبل الحفظ حتى لا يُقص أي طرف من الشعار.
+          </p>
+
+          <div class="grid-2">
+            <!-- Controls -->
+            <div>
+              <div class="field">
+                <label for="schoolSelectDropdown">اختر المدرسة</label>
+                <select class="input" id="schoolSelectDropdown"></select>
+              </div>
+
+              <div class="field">
+                <label>1. اختر شكل الشعار داخل الحلقات الدوّارة</label>
+                <div class="shape-picker">
+                  <button type="button" class="shape-opt active" id="pickCircleBtn" data-shape="circle">
+                    <span class="shape-glyph-circle"></span>
+                    <span>دائري</span>
+                    <small style="color:var(--muted); font-weight:600;">مثالي للشعارات المستديرة</small>
+                  </button>
+                  <button type="button" class="shape-opt" id="pickSquareBtn" data-shape="square">
+                    <span class="shape-glyph-square"></span>
+                    <span>مربع</span>
+                    <small style="color:var(--muted); font-weight:600;">احتواء كامل بدون قص</small>
+                  </button>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="schoolLogoFileInput">2. ارفع صورة شعار المدرسة (PNG / JPG / SVG)</label>
+                <input class="input" type="file" id="schoolLogoFileInput" accept="image/*" />
+              </div>
+
+              <button type="button" class="btn btn-gold" style="width:100%;" id="saveSchoolLogoBtn">
+                <svg class="ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> حفظ الشعار والشكل وتطبيقه فورًا
+              </button>
+            </div>
+
+            <!-- Live Preview Inside Rotating Rings -->
+            <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding:18px; border-radius:18px; background:rgba(6,17,33,0.72); border:1px solid var(--border);">
+              <span class="badge" style="font-size:0.74rem;">معاينة فورية كما يراها الطالب</span>
+              <div class="rings-stage compact">
+                <div class="ring-outer"></div>
+                <div class="ring-mid"></div>
+                <div class="ring-dots"></div>
+                <div class="school-logo-frame shape-circle" id="previewLogoFrame">
+                  <img id="previewLogoImg" alt="معاينة الشعار" hidden />
+                  <div class="school-logo-placeholder" id="previewLogoPlaceholder">
+                    <svg class="ico" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 19 6 19 18 12 22 5 18 5 6 12 2"/><circle cx="12" cy="12" r="3"/></svg>
+                    <span>شعار المدرسة</span>
+                  </div>
+                </div>
+              </div>
+              <small id="previewShapeHint" style="color:var(--muted); text-align:center;">
+                الوضع الحالي: <strong>دائري</strong> — متناسق مع الحلقات الدوّارة
+              </small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============== TAB 4: UNIFIED PROFILE ("حسابي") FOR ALL ROLES ============== -->
+      <div id="profileTab" class="tab-panel" hidden>
+        <div class="grid-2">
+          <!-- Avatar & English Name Card -->
+          <div class="card">
+            <span class="badge">البيانات الشخصية والصورة</span>
+            <h2 style="margin:10px 0 14px; font-size:1.25rem;">تحديث صورتك واسمك</h2>
+
+            <div class="profile-avatar-box" style="margin-bottom:16px;">
+              <img id="profileAvatarImg" class="profile-avatar-preview" alt="الصورة الشخصية" hidden />
+              <div id="profileAvatarFallback" class="profile-avatar-preview" style="display:grid; place-items:center; background:linear-gradient(135deg,#18d2bd,#2563eb); color:#061121; font-size:2.4rem; font-weight:900;">Y</div>
+
+              <label class="btn btn-outline btn-sm" for="avatarFileInput" style="cursor:pointer;">
+                <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg> اختيار صورة شخصية جديدة
+                <input type="file" id="avatarFileInput" accept="image/*" hidden />
+              </label>
+              <small style="color:var(--muted); font-size:0.76rem;">يتم ضغط الصورة تلقائيًا لرفع سريع على الموبايل</small>
+            </div>
+
+            <form id="profileInfoForm">
+              <div class="field">
+                <label for="profileNameArInput">الاسم بالعربية</label>
+                <input class="input" id="profileNameArInput" type="text" placeholder="مثال: يوسف محمد أحمد" required />
+              </div>
+
+              <div class="field">
+                <label for="profileNameEnInput">الاسم بالإنجليزية (English Name)</label>
+                <input class="input en-font" id="profileNameEnInput" type="text" dir="ltr" placeholder="e.g. Youssef Mohamed" required />
+              </div>
+
+              <button type="submit" class="btn btn-primary" style="width:100%;" id="saveProfileInfoBtn">
+                <svg class="ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> حفظ الصورة والبيانات
+              </button>
+            </form>
+          </div>
+
+          <!-- Change Password Card -->
+          <div class="card">
+            <span class="badge badge-gold">الأمان وكلمة المرور</span>
+            <h2 style="margin:10px 0 14px; font-size:1.25rem;">تغيير كلمة المرور</h2>
+            <p style="margin:0 0 16px; font-size:0.85rem; color:var(--muted);">
+              متاح لجميع الحسابات (طالب، مدرس، مدير مدرسة، سوبر أدمن) لتأمين حسابك في أي وقت.
+            </p>
+
+            <form id="changePasswordForm">
+              <div class="field">
+                <label for="newPassInput">كلمة المرور الجديدة</label>
+                <div class="input-wrap">
+                  <input class="input" id="newPassInput" type="password" minlength="6" placeholder="6 أحرف أو أرقام على الأقل" required />
+                  <button type="button" class="eye-btn" data-toggle-pass="newPassInput"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                </div>
+                <div class="strength-meter"><div class="strength-bar" id="passStrengthBar"></div></div>
+                <small id="passStrengthText" style="color:var(--muted); font-size:0.76rem;">قوة كلمة المرور</small>
+              </div>
+
+              <div class="field">
+                <label for="confirmPassInput">تأكيد كلمة المرور الجديدة</label>
+                <div class="input-wrap">
+                  <input class="input" id="confirmPassInput" type="password" minlength="6" placeholder="أعد كتابة كلمة المرور الجديدة" required />
+                  <button type="button" class="eye-btn" data-toggle-pass="confirmPassInput"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-gold" style="width:100%;" id="savePasswordBtn">
+                <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> تحديث كلمة المرور الآن
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- Hidden Printable / PDF Export Container (Crisp RTL Arabic Rendering) -->
+  <div id="pdfExportTemplate"></div>
+
+  <!-- Toast Notifications -->
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <script>
+    /* =========================================================================
+       1. SUPABASE CONFIGURATION
+       ضع بيانات مشروع Supabase الخاصة بك هنا للربط الفعلي، أو اتركها فارغة للعرض التجريبي
+       ========================================================================= */
+    const SUPABASE_URL = "YOUR_SUPABASE_URL";
+    const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+    const SCHOOL_EMAIL_DOMAIN = "applix.local"; // نفس نطاق تحويل الـ ID إلى بريد في مشروعك
+    const AVATAR_BUCKET = "avatars";
+    const SCHOOL_LOGO_BUCKET = "school-logos";
+    const MANAGE_ACCOUNTS_FN = "manage-accounts";
+
+    const isSupabaseConfigured =
+      SUPABASE_URL.startsWith("https://") &&
+      SUPABASE_ANON_KEY &&
+      SUPABASE_ANON_KEY !== "YOUR_SUPABASE_ANON_KEY";
+
+    const sb = isSupabaseConfigured
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
+    if (window.pdfjsLib) {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
+
+    /* =========================================================================
+       2. APPLICATION STATE
+       ========================================================================= */
+    const state = {
+      demoMode: !isSupabaseConfigured,
+      isSuperPortal:
+        new URLSearchParams(window.location.search).get("portal") === "super" ||
+        window.location.hash.includes("super-admin"),
+      user: null,
+      schools: [
+        {
+          id: "sch-dabaa",
+          name: "المدرسة الفنية المتقدمة لتكنولوجيا الطاقة النووية بالضبعة",
+          short_name: "EL DABAA",
+          logo_url: "",
+          logo_shape: "circle"
+        },
+        {
+          id: "sch-elaraby",
+          name: "مدرسة العربي للتكنولوجيا التطبيقية",
+          short_name: "EL-ARABY ATS",
+          logo_url: "",
+          logo_shape: "square"
+        },
+        {
+          id: "sch-we",
+          name: "مدرسة WE للتكنولوجيا التطبيقية",
+          short_name: "WE ATS",
+          logo_url: "",
+          logo_shape: "circle"
+        }
+      ],
+      selectedSchoolId: "sch-dabaa",
+      pendingSchoolLogoFile: null,
+      pendingSchoolLogoDataUrl: "",
+      pendingAvatarFile: null,
+      pendingAvatarDataUrl: "",
+      bulkRows: []
+    };
+
+    const DEMO_PROFILES = {
+      student: {
+        user_id: "demo-stu-1",
+        role: "student",
+        display_id: "STU-2026-001",
+        full_name_ar: "يوسف محمد أحمد",
+        full_name_en: "Youssef Mohamed",
+        school_id: "sch-dabaa",
+        points: 1250,
+        rank: "#3",
+        avatar_url: ""
+      },
+      teacher: {
+        user_id: "demo-tch-1",
+        role: "teacher",
+        display_id: "TCH-2026-014",
+        full_name_ar: "م. كريم عبد الرحمن",
+        full_name_en: "Eng. Karim Abdelrahman",
+        school_id: "sch-dabaa",
+        points: 980,
+        rank: "مدرس",
+        avatar_url: ""
+      },
+      admin: {
+        user_id: "demo-adm-1",
+        role: "admin",
+        display_id: "ADM-2026-001",
+        full_name_ar: "أ. طارق محمود",
+        full_name_en: "Tarek Mahmoud",
+        school_id: "sch-dabaa",
+        points: 100,
+        rank: "إدارة",
+        avatar_url: ""
+      },
+      super_admin: {
+        user_id: "demo-sup-1",
+        role: "super_admin",
+        display_id: "SUPER-ADMIN",
+        full_name_ar: "المشرف العام لمنصة APPLIX",
+        full_name_en: "APPLIX Super Admin",
+        school_id: "sch-dabaa",
+        points: 9999,
+        rank: "المركز الرئيسي",
+        avatar_url: ""
+      }
+    };
+
+    const ROLE_LABELS = {
+      student: "طالب",
+      teacher: "مدرس",
+      admin: "مدير مدرسة",
+      super_admin: "سوبر أدمن"
+    };
+
+    /* =========================================================================
+       3. HELPERS & TOAST
+       ========================================================================= */
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(msg, isError = false) {
+      const wrap = $("toastWrap");
+      const el = document.createElement("div");
+      el.className = "toast" + (isError ? " err" : "");
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 3400);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function showView(viewId) {
+      ["landingView", "loginView", "appView"].forEach((id) => {
+        $(id).hidden = id !== viewId;
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll(".tab-panel").forEach((p) => {
+        p.hidden = p.id !== tabId;
+      });
+      document.querySelectorAll("#appTabs .tab-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.tab === tabId);
+      });
+    }
+    window.switchTab = switchTab;
+
+    function getCurrentSchool() {
+      const sid = state.user?.school_id || state.selectedSchoolId;
+      return state.schools.find((s) => s.id === sid) || state.schools[0];
+    }
+
+    /* =========================================================================
+       4. RENDERING UI (DUAL LOGO + PROFILE + ROLE PERMISSIONS)
+       ========================================================================= */
+    function renderConnectionPill() {
+      const pill = $("connPill");
+      const text = $("connText");
+      if (!state.demoMode && sb) {
+        pill.classList.remove("demo");
+        text.textContent = "متصل بسحابة Supabase";
+      } else {
+        pill.classList.add("demo");
+        text.textContent = "وضع العرض التجريبي";
+      }
+    }
+
+    function applySchoolLogoToFrame(frameEl, imgEl, placeholderEl, school, overrideUrl, overrideShape) {
+      const shape = overrideShape || school?.logo_shape || "circle";
+      const url = overrideUrl !== undefined ? overrideUrl : (school?.logo_url || "");
+      frameEl.classList.remove("shape-circle", "shape-square");
+      frameEl.classList.add(shape === "square" ? "shape-square" : "shape-circle");
+
+      if (url) {
+        imgEl.src = url;
+        imgEl.hidden = false;
+        placeholderEl.hidden = true;
+      } else {
+        imgEl.hidden = true;
+        placeholderEl.hidden = false;
+      }
+    }
+
+    function renderAppShell() {
+      const u = state.user;
+      if (!u) return;
+
+      const school = getCurrentSchool();
+
+      // Topbar user chip
+      $("topProfileBtn").hidden = false;
+      $("topLogoutBtn").hidden = false;
+      $("topUserName").textContent = u.full_name_en || u.full_name_ar;
+
+      const initial = (u.full_name_en || u.full_name_ar || "A").trim().charAt(0).toUpperCase();
+      if (u.avatar_url) {
+        $("topAvatarImg").src = u.avatar_url;
+        $("topAvatarImg").hidden = false;
+        $("topAvatarFallback").hidden = true;
+      } else {
+        $("topAvatarImg").hidden = true;
+        $("topAvatarFallback").textContent = initial;
+        $("topAvatarFallback").hidden = false;
+      }
+
+      // Role permissions for tabs
+      const isSuper = u.role === "super_admin";
+      const isAdminOrSuper = u.role === "admin" || isSuper;
+      $("navBulkBtn").hidden = !isAdminOrSuper;
+      $("navLogoMgrBtn").hidden = !isSuper;
+      $("demoRoleBar").hidden = !state.demoMode;
+
+      // Highlight active demo role button
+      document.querySelectorAll("[data-demo-role]").forEach((btn) => {
+        btn.classList.toggle("btn-primary", btn.dataset.demoRole === u.role);
+      });
+
+      // Home Hero (School Logo inside Rotating Rings + Attractive Identity Banner)
+      applySchoolLogoToFrame(
+        $("heroSchoolLogoFrame"),
+        $("heroSchoolLogoImg"),
+        $("heroSchoolLogoPlaceholder"),
+        school
+      );
+      $("heroSchoolShort").textContent = school?.short_name || "APPLIX";
+      $("heroSchoolBadge").textContent = school?.name || "منصة APPLIX";
+      $("heroWelcomeTitle").textContent =
+        u.role === "student"
+          ? `أهلًا بك يا ${(u.full_name_ar || "").split(" ")[0]} في مدرستك`
+          : `لوحة ${ROLE_LABELS[u.role] || "المستخدم"} — ${school?.short_name || "APPLIX"}`;
+
+      $("bannerNameAr").textContent = u.full_name_ar || "مستخدم APPLIX";
+      $("bannerNameEn").textContent = u.full_name_en || "APPLIX User";
+      $("bannerRoleBadge").textContent = ROLE_LABELS[u.role] || u.role;
+      $("bannerUserId").textContent = u.display_id || "---";
+      $("bannerPoints").textContent = Number(u.points || 0).toLocaleString("en-US");
+      $("bannerRank").textContent = u.rank || "#1";
+
+      if (u.avatar_url) {
+        $("bannerAvatarImg").src = u.avatar_url;
+        $("bannerAvatarImg").hidden = false;
+        $("bannerAvatarFallback").hidden = true;
+      } else {
+        $("bannerAvatarImg").hidden = true;
+        $("bannerAvatarFallback").textContent = initial;
+        $("bannerAvatarFallback").hidden = false;
+      }
+
+      // Profile tab sync
+      $("profileNameArInput").value = u.full_name_ar || "";
+      $("profileNameEnInput").value = u.full_name_en || "";
+      if (u.avatar_url) {
+        $("profileAvatarImg").src = u.avatar_url;
+        $("profileAvatarImg").hidden = false;
+        $("profileAvatarFallback").hidden = true;
+      } else {
+        $("profileAvatarImg").hidden = true;
+        $("profileAvatarFallback").textContent = initial;
+        $("profileAvatarFallback").hidden = false;
+      }
+
+      // Super Admin School Logo Manager sync
+      if (isSuper) {
+        renderSchoolDropdown();
+        syncLogoManagerPreview();
+      }
+    }
+
+    /* =========================================================================
+       5. LOGIN & DEMO MODE
+       ========================================================================= */
+    function configureLoginPortalUI() {
+      if (state.isSuperPortal) {
+        $("loginCard").classList.add("card-gold");
+        $("loginPortalBadge").className = "badge badge-gold";
+        $("loginPortalBadge").textContent = "بوابة السوبر أدمن الخاصة";
+        $("loginPortalHint").textContent = "أدخل البريد الإلكتروني وكلمة المرور الخاصة بالسوبر أدمن";
+        $("loginIdLabel").textContent = "بريد السوبر أدمن";
+        $("loginIdentifier").placeholder = "superadmin@domain.com";
+        $("loginSubmitBtn").className = "btn btn-gold";
+      } else {
+        $("loginCard").classList.remove("card-gold");
+        $("loginPortalBadge").className = "badge";
+        $("loginPortalBadge").textContent = "بوابة المدارس (طلاب / مدرسون / إدارة)";
+        $("loginPortalHint").textContent = "أدخل الـ ID وكلمة المرور للدخول مباشرة إلى مدرستك";
+        $("loginIdLabel").textContent = "الرقم التعريفي (ID)";
+        $("loginIdentifier").placeholder = "STU-001 أو TCH-001 أو ADM-001";
+        $("loginSubmitBtn").className = "btn btn-blue";
+      }
+    }
+
+    function enterDemoRole(role = "student") {
+      state.demoMode = true;
+      state.user = { ...DEMO_PROFILES[role] };
+      renderConnectionPill();
+      renderAppShell();
+      showView("appView");
+      switchTab("homeTab");
+      showToast(`تم التبديل إلى حساب: ${ROLE_LABELS[role]}`);
+    }
+
+    async function handleRealLogin(identifier, password) {
+      if (!sb) {
+        showToast("لم يتم ربط مفاتيح Supabase بعد — تم فتح وضع العرض التجريبي.", false);
+        enterDemoRole(state.isSuperPortal ? "super_admin" : "student");
+        return;
+      }
+
+      const email = identifier.includes("@")
+        ? identifier.trim().toLowerCase()
+        : `${identifier.trim().toLowerCase()}@${SCHOOL_EMAIL_DOMAIN}`;
+
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+
+      await loadSupabaseSessionProfile(data.user);
+    }
+
+    async function loadSupabaseSessionProfile(authUser) {
+      const { data: profile, error } = await sb
+        .from("profiles")
+        .select("*")
+        .eq("user_id", authUser.id)
+        .single();
+
+      if (error) throw error;
+
+      // Fetch schools list
+      const { data: schoolsList } = await sb.from("schools").select("*").order("name");
+      if (schoolsList && schoolsList.length) {
+        state.schools = schoolsList.map((s) => ({
+          id: s.id,
+          name: s.name,
+          short_name: s.code || s.short_name || s.name.slice(0, 12),
+          logo_url: s.logo_url || "",
+          logo_shape: s.logo_shape || "circle"
+        }));
+      }
+
+      let avatarUrl = "";
+      if (profile.avatar_path) {
+        if (profile.avatar_path.startsWith("http")) {
+          avatarUrl = profile.avatar_path;
+        } else {
+          const { data: pub } = sb.storage.from(AVATAR_BUCKET).getPublicUrl(profile.avatar_path);
+          avatarUrl = pub?.publicUrl || "";
+        }
+      }
+
+      state.demoMode = false;
+      state.user = {
+        user_id: authUser.id,
+        role: profile.role || "student",
+        display_id: profile.login_id || profile.student_code || authUser.email.split("@")[0].toUpperCase(),
+        full_name_ar: profile.full_name || profile.name || "مستخدم APPLIX",
+        full_name_en: profile.full_name_en || profile.english_name || "",
+        school_id: profile.school_id || state.schools[0]?.id,
+        points: profile.points || 0,
+        rank: profile.rank || "#1",
+        avatar_url: avatarUrl
+      };
+
+      renderConnectionPill();
+      renderAppShell();
+      showView("appView");
+      switchTab("homeTab");
+    }
+
+    /* =========================================================================
+       6. SUPER ADMIN: SCHOOL LOGO + CIRCLE/SQUARE SHAPE MANAGER
+       ========================================================================= */
+    function renderSchoolDropdown() {
+      const sel = $("schoolSelectDropdown");
+      sel.innerHTML = state.schools
+        .map((s) => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}</option>`)
+        .join("");
+      sel.value = state.selectedSchoolId || state.schools[0]?.id;
+    }
+
+    function syncLogoManagerPreview() {
+      const school = state.schools.find((s) => s.id === $("schoolSelectDropdown").value) || state.schools[0];
+      if (!school) return;
+      state.selectedSchoolId = school.id;
+
+      const shape = school.logo_shape || "circle";
+      const previewUrl = state.pendingSchoolLogoDataUrl || school.logo_url || "";
+
+      $("pickCircleBtn").classList.toggle("active", shape === "circle");
+      $("pickSquareBtn").classList.toggle("active", shape === "square");
+
+      applySchoolLogoToFrame(
+        $("previewLogoFrame"),
+        $("previewLogoImg"),
+        $("previewLogoPlaceholder"),
+        school,
+        previewUrl,
+        shape
+      );
+
+      $("previewShapeHint").innerHTML =
+        shape === "square"
+          ? "الوضع الحالي: <strong>مربع</strong> — احتواء كامل للصورة بدون قص أي أطراف"
+          : "الوضع الحالي: <strong>دائري</strong> — متناسق مع الحلقات المضيئة الدوّارة";
+    }
+
+    async function saveSchoolLogoConfig() {
+      const school = state.schools.find((s) => s.id === state.selectedSchoolId);
+      if (!school) return;
+
+      const btn = $("saveSchoolLogoBtn");
+      btn.disabled = true;
+      btn.textContent = "جاري الحفظ...";
+
+      try {
+        let finalLogoUrl = school.logo_url;
+
+        if (!state.demoMode && sb) {
+          if (state.pendingSchoolLogoFile) {
+            const ext = (state.pendingSchoolLogoFile.name.split(".").pop() || "png").toLowerCase();
+            const path = `school-${school.id}-${Date.now()}.${ext}`;
+            const { error: upErr } = await sb.storage
+              .from(SCHOOL_LOGO_BUCKET)
+              .upload(path, state.pendingSchoolLogoFile, { upsert: true });
+            if (upErr) throw upErr;
+            const { data: pub } = sb.storage.from(SCHOOL_LOGO_BUCKET).getPublicUrl(path);
+            finalLogoUrl = pub.publicUrl;
+          }
+
+          const { error: dbErr } = await sb
+            .from("schools")
+            .update({ logo_url: finalLogoUrl, logo_shape: school.logo_shape })
+            .eq("id", school.id);
+          if (dbErr) throw dbErr;
+        } else if (state.pendingSchoolLogoDataUrl) {
+          finalLogoUrl = state.pendingSchoolLogoDataUrl;
+        }
+
+        school.logo_url = finalLogoUrl;
+        state.pendingSchoolLogoFile = null;
+        state.pendingSchoolLogoDataUrl = "";
+        $("schoolLogoFileInput").value = "";
+
+        renderAppShell();
+        showToast("تم حفظ شعار المدرسة وشكله بنجاح.");
+      } catch (err) {
+        showToast("تعذر الحفظ: " + (err.message || err), true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "حفظ الشعار والشكل وتطبيقه فورًا";
+      }
+    }
+
+    /* =========================================================================
+       7. UNIFIED PROFILE MANAGEMENT (AVATAR + ENGLISH NAME + PASSWORD)
+       ========================================================================= */
+    function compressImageToBlob(file, maxSize = 512) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            let w = img.width, h = img.height;
+            if (w > h && w > maxSize) { h = Math.round((h * maxSize) / w); w = maxSize; }
+            else if (h >= w && h > maxSize) { w = Math.round((w * maxSize) / h); h = maxSize; }
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
+            canvas.toBlob((blob) => resolve({ blob, dataUrl }), "image/jpeg", 0.85);
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function saveProfileInfo(e) {
+      e.preventDefault();
+      const nameAr = $("profileNameArInput").value.trim();
+      const nameEn = $("profileNameEnInput").value.trim();
+      const btn = $("saveProfileInfoBtn");
+      btn.disabled = true;
+      btn.textContent = "جاري الحفظ...";
+
+      try {
+        let finalAvatarUrl = state.user.avatar_url;
+        let avatarPathToSave = null;
+
+        if (!state.demoMode && sb) {
+          if (state.pendingAvatarFile) {
+            const { blob } = await compressImageToBlob(state.pendingAvatarFile, 512);
+            const path = `${state.user.user_id}/avatar-${Date.now()}.jpg`;
+            const { error: upErr } = await sb.storage
+              .from(AVATAR_BUCKET)
+              .upload(path, blob, { upsert: true, contentType: "image/jpeg" });
+            if (upErr) throw upErr;
+            avatarPathToSave = path;
+            const { data: pub } = sb.storage.from(AVATAR_BUCKET).getPublicUrl(path);
+            finalAvatarUrl = pub.publicUrl;
+          }
+
+          const payload = { full_name: nameAr, full_name_en: nameEn };
+          if (avatarPathToSave) payload.avatar_path = avatarPathToSave;
+
+          const { error: dbErr } = await sb
+            .from("profiles")
+            .update(payload)
+            .eq("user_id", state.user.user_id);
+
+          if (dbErr) {
+            // Fallback if full_name_en column isn't added yet: update avatar_path & full_name only
+            const fallbackPayload = { full_name: nameAr };
+            if (avatarPathToSave) fallbackPayload.avatar_path = avatarPathToSave;
+            const { error: retryErr } = await sb
+              .from("profiles")
+              .update(fallbackPayload)
+              .eq("user_id", state.user.user_id);
+            if (retryErr) throw retryErr;
+          }
+        } else if (state.pendingAvatarDataUrl) {
+          finalAvatarUrl = state.pendingAvatarDataUrl;
+        }
+
+        state.user.full_name_ar = nameAr;
+        state.user.full_name_en = nameEn;
+        state.user.avatar_url = finalAvatarUrl;
+        if (state.demoMode && DEMO_PROFILES[state.user.role]) {
+          DEMO_PROFILES[state.user.role] = { ...state.user };
+        }
+        state.pendingAvatarFile = null;
+        state.pendingAvatarDataUrl = "";
+
+        renderAppShell();
+        showToast("تم تحديث صورتك وبياناتك الشخصية بنجاح.");
+      } catch (err) {
+        showToast("خطأ أثناء حفظ البيانات: " + (err.message || err), true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "حفظ الصورة والبيانات";
+      }
+    }
+
+    async function handlePasswordChange(e) {
+      e.preventDefault();
+      const p1 = $("newPassInput").value;
+      const p2 = $("confirmPassInput").value;
+      if (p1.length < 6) {
+        showToast("كلمة المرور يجب أن تكون 6 أحرف على الأقل.", true);
+        return;
+      }
+      if (p1 !== p2) {
+        showToast("كلمتا المرور غير متطابقتين.", true);
+        return;
+      }
+
+      const btn = $("savePasswordBtn");
+      btn.disabled = true;
+      btn.textContent = "جاري التحديث...";
+
+      try {
+        if (!state.demoMode && sb) {
+          const { error } = await sb.auth.updateUser({ password: p1 });
+          if (error) throw error;
+        }
+        $("changePasswordForm").reset();
+        updatePasswordStrength("");
+        showToast("تم تغيير كلمة المرور بنجاح.");
+      } catch (err) {
+        showToast("تعذر تغيير كلمة المرور: " + (err.message || err), true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "تحديث كلمة المرور الآن";
+      }
+    }
+
+    function updatePasswordStrength(val) {
+      let score = 0;
+      if (val.length >= 6) score += 25;
+      if (val.length >= 10) score += 25;
+      if (/[A-Z]/.test(val) && /[a-z]/.test(val)) score += 25;
+      if (/[0-9]/.test(val) && /[^A-Za-z0-9]/.test(val)) score += 25;
+
+      const bar = $("passStrengthBar");
+      const txt = $("passStrengthText");
+      bar.style.width = `${score}%`;
+      if (!val) {
+        bar.style.background = "transparent";
+        txt.textContent = "قوة كلمة المرور";
+      } else if (score <= 25) {
+        bar.style.background = "#ef4444";
+        txt.textContent = "ضعيفة — أضف أرقامًا وحروفًا إضافية";
+      } else if (score <= 50) {
+        bar.style.background = "#f59e0b";
+        txt.textContent = "متوسطة";
+      } else {
+        bar.style.background = "#10b981";
+        txt.textContent = "قوية وممتازة";
+      }
+    }
+
+    /* =========================================================================
+       8. BULK ACCOUNT IMPORT (EXCEL / WORD / PDF) & CREDENTIALS GENERATOR
+       ========================================================================= */
+    function generateStrongPassword(len = 8) {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789@#";
+      let pass = "";
+      const arr = new Uint32Array(len);
+      window.crypto.getRandomValues(arr);
+      for (let i = 0; i < len; i++) pass += chars[arr[i] % chars.length];
+      return pass;
+    }
+
+    function cleanExtractedLines(rawEntries) {
+      const headerKeywords = /^(م|#|الاسم|اسم الطالب|الرقم القومي|name|student|id|national)$/i;
+      const result = [];
+      const seen = new Set();
+
+      rawEntries.forEach((entry) => {
+        let name = String(entry.name || "").replace(/\s+/g, " ").trim();
+        let nid = String(entry.national_id || "").replace(/\D/g, "").trim();
+
+        // Extract 14-digit national ID if mixed into the name line
+        if (!nid) {
+          const nidMatch = name.match(/\b\d{14}\b/);
+          if (nidMatch) {
+            nid = nidMatch[0];
+            name = name.replace(nidMatch[0], "").replace(/[-|،,]+/g, " ").trim();
+          }
+        }
+        // Strip leading numbering like "1-" or "01."
+        name = name.replace(/^\d+[\s\-\.\)]+/, "").trim();
+
+        if (!name || name.length < 3 || headerKeywords.test(name)) return;
+        const key = `${name}|${nid}`;
+        if (seen.has(key)) return;
+        seen.add(key);
+
+        result.push({ name, national_id: nid, login_id: "", password: "", status: "جاهز" });
+      });
+      return result;
+    }
+
+    function assignBulkCredentials() {
+      const prefix = ($("bulkPrefixInput").value.trim() || "STU-").toUpperCase();
+      const startNum = Math.max(1, parseInt($("bulkStartNumInput").value, 10) || 1);
+      const role = $("bulkRoleSelect").value;
+
+      state.bulkRows = state.bulkRows.map((row, idx) => {
+        const serial = String(startNum + idx).padStart(3, "0");
+        return {
+          ...row,
+          role,
+          login_id: `${prefix}${serial}`,
+          password: row.password || generateStrongPassword(8),
+          status: row.status === "تم الإنشاء" ? row.status : "جاهز"
+        };
+      });
+      renderBulkTable();
+    }
+
+    function renderBulkTable() {
+      const tbody = $("bulkTableBody");
+      $("bulkCountBadge").textContent = state.bulkRows.length;
+
+      if (!state.bulkRows.length) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--muted); padding:26px;">
+          ارفع ملف Excel أو Word أو PDF (أو اضغط «تجربة بكشف أسماء جاهز») لتوليد الحسابات فورًا.
+        </td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = state.bulkRows
+        .map(
+          (r, i) => `
+          <tr>
+            <td>${i + 1}</td>
+            <td><strong>${escapeHtml(r.name)}</strong></td>
+            <td class="en-font">${escapeHtml(r.national_id || "—")}</td>
+            <td><span class="code-chip">${escapeHtml(r.login_id)}</span></td>
+            <td><span class="code-chip" style="border-color:rgba(24,210,189,0.4); color:#5eead4;">${escapeHtml(r.password)}</span></td>
+            <td>${escapeHtml(r.status)}</td>
+          </tr>`
+        )
+        .join("");
+    }
+
+    // Import 1: Excel (.xlsx / .xls / .csv)
+    async function parseExcelFile(file) {
+      const buf = await file.arrayBuffer();
+      const wb = XLSX.read(buf, { type: "array" });
+      const sheet = wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
+      const raw = rows.map((cols) => {
+        const nonEmpty = cols.map((c) => String(c).trim()).filter(Boolean);
+        if (!nonEmpty.length) return { name: "" };
+        // Skip pure serial number in col 0
+        let name = nonEmpty[0];
+        let nid = "";
+        if (/^\d{1,4}$/.test(name) && nonEmpty[1]) {
+          name = nonEmpty[1];
+          nid = nonEmpty[2] || "";
+        } else {
+          nid = nonEmpty[1] || "";
+        }
+        return { name, national_id: nid };
+      });
+      state.bulkRows = cleanExtractedLines(raw);
+      assignBulkCredentials();
+      showToast(`تم استخراج ${state.bulkRows.length} اسم من ملف Excel بنجاح.`);
+    }
+
+    // Import 2: Word (.docx)
+    async function parseWordFile(file) {
+      const buf = await file.arrayBuffer();
+      const res = await mammoth.extractRawText({ arrayBuffer: buf });
+      const lines = res.value.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      state.bulkRows = cleanExtractedLines(lines.map((line) => ({ name: line })));
+      assignBulkCredentials();
+      showToast(`تم استخراج ${state.bulkRows.length} اسم من ملف Word بنجاح.`);
+    }
+
+    // Import 3: PDF (.pdf)
+    async function parsePdfFile(file) {
+      const buf = await file.arrayBuffer();
+      const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+      const lines = [];
+      for (let p = 1; p <= pdf.numPages; p++) {
+        const page = await pdf.getPage(p);
+        const content = await page.getTextContent();
+        // Group text items by Y position to reconstruct lines
+        const byY = new Map();
+        content.items.forEach((item) => {
+          const y = Math.round(item.transform[5] / 4) * 4;
+          if (!byY.has(y)) byY.set(y, []);
+          byY.get(y).push(item.str);
+        });
+        Array.from(byY.keys())
+          .sort((a, b) => b - a)
+          .forEach((y) => {
+            const line = byY.get(y).join(" ").trim();
+            if (line) lines.push(line);
+          });
+      }
+      state.bulkRows = cleanExtractedLines(lines.map((line) => ({ name: line })));
+      assignBulkCredentials();
+      if (!state.bulkRows.length) {
+        showToast("لم يتم العثور على نص قابل للقراءة في الـ PDF (تأكد أنه PDF نصّي وليس صورة ممسوحة ضوئيًا).", true);
+      } else {
+        showToast(`تم استخراج ${state.bulkRows.length} اسم من ملف PDF بنجاح.`);
+      }
+    }
+
+    // Create accounts in Supabase via Edge Function
+    async function commitBulkAccountsToSupabase() {
+      if (!state.bulkRows.length) {
+        showToast("لا توجد حسابات في الجدول أولًا.", true);
+        return;
+      }
+
+      const box = $("bulkProgressBox");
+      const fill = $("bulkProgressFill");
+      const lbl = $("bulkProgressLabel");
+      const pct = $("bulkProgressPct");
+      box.hidden = false;
+
+      const school = getCurrentSchool();
+      const total = state.bulkRows.length;
+
+      for (let i = 0; i < total; i++) {
+        const row = state.bulkRows[i];
+        lbl.textContent = `جاري إنشاء (${i + 1} / ${total}): ${row.name}`;
+        pct.textContent = `${Math.round(((i + 1) / total) * 100)}%`;
+        fill.style.width = `${Math.round(((i + 1) / total) * 100)}%`;
+
+        if (!state.demoMode && sb) {
+          try {
+            const { error } = await sb.functions.invoke(MANAGE_ACCOUNTS_FN, {
+              body: {
+                action: "create",
+                login_id: row.login_id,
+                email: `${row.login_id.toLowerCase()}@${SCHOOL_EMAIL_DOMAIN}`,
+                password: row.password,
+                full_name: row.name,
+                national_id: row.national_id || null,
+                role: row.role || $("bulkRoleSelect").value,
+                school_id: school?.id
+              }
+            });
+            row.status = error ? "تعذر الإنشاء" : "تم الإنشاء";
+          } catch {
+            row.status = "تعذر الإنشاء";
+          }
+        } else {
+          await new Promise((r) => setTimeout(r, 90));
+          row.status = "تم الإنشاء (تجريبي)";
+        }
+        renderBulkTable();
+      }
+      showToast("اكتملت عملية إنشاء الحسابات، يمكنك الآن تصدير الكشف.");
+    }
+
+    /* =========================================================================
+       9. MULTI-FORMAT EXPORT (PDF / EXCEL / REAL NATIVE .DOCX)
+       ========================================================================= */
+
+    // Export 1: Excel (.xlsx)
+    function exportBulkToExcel() {
+      if (!state.bulkRows.length) return showToast("الجدول فارغ!", true);
+      const data = state.bulkRows.map((r, i) => ({
+        "#": i + 1,
+        "الاسم": r.name,
+        "الرقم القومي": r.national_id || "",
+        "الرقم التعريفي (ID)": r.login_id,
+        "كلمة المرور": r.password,
+        "الدور": ROLE_LABELS[r.role] || "طالب"
+      }));
+      const ws = XLSX.utils.json_to_sheet(data);
+      ws["!cols"] = [{ wch: 6 }, { wch: 30 }, { wch: 18 }, { wch: 18 }, { wch: 16 }, { wch: 14 }];
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "حسابات APPLIX");
+      XLSX.writeFile(wb, `APPLIX-Accounts-${Date.now()}.xlsx`);
+      showToast("تم تحميل ملف Excel (.xlsx) بنجاح.");
+    }
+
+    // Export 2: PDF (Crisp Arabic Printable Cards + Table via html2pdf.js)
+    async function exportBulkToPdf() {
+      if (!state.bulkRows.length) return showToast("الجدول فارغ!", true);
+      const school = getCurrentSchool();
+      const container = $("pdfExportTemplate");
+
+      const cardsHtml = state.bulkRows
+        .map(
+          (r, i) => `
+          <div style="border:1.5px solid #cbd5e1; border-right:5px solid #0ea59a; border-radius:10px; padding:10px 12px; background:#f8fafc; page-break-inside:avoid;">
+            <div style="display:flex; justify-content:space-between; font-size:11px; color:#475569; margin-bottom:4px;">
+              <strong>APPLIX — بطاقة دخول #${i + 1}</strong>
+              <span>${escapeHtml(ROLE_LABELS[r.role] || "طالب")}</span>
+            </div>
+            <div style="font-size:14px; font-weight:800; color:#0f172a; margin-bottom:6px;">${escapeHtml(r.name)}</div>
+            <div style="display:flex; justify-content:space-between; gap:8px; font-size:12px; background:#ffffff; border:1px solid #e2e8f0; border-radius:6px; padding:6px 8px;">
+              <div>ID: <strong style="font-family:monospace; color:#1d4ed8; direction:ltr; display:inline-block;">${escapeHtml(r.login_id)}</strong></div>
+              <div>كلمة المرور: <strong style="font-family:monospace; color:#0f766e; direction:ltr; display:inline-block;">${escapeHtml(r.password)}</strong></div>
+            </div>
+          </div>`
+        )
+        .join("");
+
+      container.innerHTML = `
+        <div style="border-bottom:2px solid #0ea59a; padding-bottom:10px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <h2 style="margin:0; color:#061121; font-size:18px;">كشف بطاقات الدخول — منصة APPLIX</h2>
+            <div style="font-size:12px; color:#475569;">${escapeHtml(school?.name || "")}</div>
+          </div>
+          <div style="font-size:12px; color:#0f172a; font-weight:700;">العدد: ${state.bulkRows.length}</div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          ${cardsHtml}
+        </div>`;
+
+      showToast("جاري تجهيز ملف PDF بالبطاقات...");
+      try {
+        await html2pdf()
+          .set({
+            margin: 10,
+            filename: `APPLIX-Cards-${Date.now()}.pdf`,
+            image: { type: "jpeg", quality: 0.96 },
+            html2canvas: { scale: 2, useCORS: true },
+            jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
+          })
+          .from(container)
+          .save();
+        showToast("تم تحميل ملف PDF بنجاح.");
+      } catch (err) {
+        showToast("تعذر إنشاء PDF تلقائيًا: " + (err.message || err), true);
+      }
+    }
+
+    // Export 3: Real Native Word (.docx) using minimal pure-JS Store-ZIP + OOXML (Zero external deps!)
+    function crc32(bytes) {
+      let crc = 0xffffffff;
+      for (let i = 0; i < bytes.length; i++) {
+        crc ^= bytes[i];
+        for (let j = 0; j < 8; j++) crc = (crc >>> 1) ^ (0xedb88320 & -(crc & 1));
+      }
+      return (crc ^ 0xffffffff) >>> 0;
+    }
+
+    function buildZipBlob(filesMap) {
+      const enc = new TextEncoder();
+      const localParts = [];
+      const centralParts = [];
+      let offset = 0;
+
+      for (const [name, content] of Object.entries(filesMap)) {
+        const nameBytes = enc.encode(name);
+        const dataBytes = typeof content === "string" ? enc.encode(content) : content;
+        const crc = crc32(dataBytes);
+
+        const lh = new ArrayBuffer(30 + nameBytes.length);
+        const lv = new DataView(lh);
+        lv.setUint32(0, 0x04034b50, true);
+        lv.setUint16(4, 20, true);
+        lv.setUint16(8, 0, true); // store
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, dataBytes.length, true);
+        lv.setUint32(22, dataBytes.length, true);
+        lv.setUint16(26, nameBytes.length, true);
+        new Uint8Array(lh, 30).set(nameBytes);
+
+        localParts.push(new Uint8Array(lh), dataBytes);
+
+        const ch = new ArrayBuffer(46 + nameBytes.length);
+        const cv = new DataView(ch);
+        cv.setUint32(0, 0x02014b50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, dataBytes.length, true);
+        cv.setUint32(24, dataBytes.length, true);
+        cv.setUint16(28, nameBytes.length, true);
+        cv.setUint32(42, offset, true);
+        new Uint8Array(ch, 46).set(nameBytes);
+
+        centralParts.push(new Uint8Array(ch));
+        offset += 30 + nameBytes.length + dataBytes.length;
+      }
+
+      const centralSize = centralParts.reduce((a, b) => a + b.length, 0);
+      const eocd = new ArrayBuffer(22);
+      const ev = new DataView(eocd);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(8, centralParts.length, true);
+      ev.setUint16(10, centralParts.length, true);
+      ev.setUint32(12, centralSize, true);
+      ev.setUint32(16, offset, true);
+
+      return new Blob([...localParts, ...centralParts, new Uint8Array(eocd)], {
+        type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+      });
+    }
+
+    function xmlEsc(s) {
+      return String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function docxCell(text, isHeader = false) {
+      const fill = isHeader ? `<w:shd w:val="clear" w:fill="0B243B"/>` : "";
+      const color = isHeader ? `<w:color w:val="FFFFFF"/><w:b/>` : `<w:color w:val="111827"/>`;
+      return `<w:tc><w:tcPr>${fill}<w:tcBorders>
+        <w:top w:val="single" w:sz="4" w:color="CBD5E1"/>
+        <w:bottom w:val="single" w:sz="4" w:color="CBD5E1"/>
+        <w:left w:val="single" w:sz="4" w:color="CBD5E1"/>
+        <w:right w:val="single" w:sz="4" w:color="CBD5E1"/>
+      </w:tcBorders></w:tcPr><w:p><w:pPr><w:bidi/><w:jc w:val="right"/></w:pPr><w:r><w:rPr><w:rtl/>${color}<w:sz w:val="22"/></w:rPr><w:t>${xmlEsc(text)}</w:t></w:r></w:p></w:tc>`;
+    }
+
+    function exportBulkToWord() {
+      if (!state.bulkRows.length) return showToast("الجدول فارغ!", true);
+      const school = getCurrentSchool();
+
+      const headerRow = `<w:tr>${["#", "الاسم", "الرقم القومي", "الرقم التعريفي (ID)", "كلمة المرور"]
+        .map((h) => docxCell(h, true))
+        .join("")}</w:tr>`;
+
+      const dataRows = state.bulkRows
+        .map(
+          (r, i) =>
+            `<w:tr>${[i + 1, r.name, r.national_id || "—", r.login_id, r.password]
+              .map((v) => docxCell(v, false))
+              .join("")}</w:tr>`
+        )
+        .join("");
+
+      const documentXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:body>
+    <w:p><w:pPr><w:bidi/><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:rtl/><w:b/><w:sz w:val="32"/><w:color w:val="061121"/></w:rPr><w:t>كشف حسابات الدخول — منصة APPLIX</w:t></w:r></w:p>
+    <w:p><w:pPr><w:bidi/><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:rtl/><w:sz w:val="22"/><w:color w:val="475569"/></w:rPr><w:t>${xmlEsc(school?.name || "")}</w:t></w:r></w:p>
+    <w:tbl><w:tblPr><w:bidiVisual/><w:tblW w:w="9500" w:type="dxa"/></w:tblPr>${headerRow}${dataRows}</w:tbl>
+    <w:sectPr><w:bidi/></w:sectPr>
+  </w:body>
+</w:document>`;
+
+      const contentTypes = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+</Types>`;
+
+      const rels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+</Relationships>`;
+
+      const blob = buildZipBlob({
+        "[Content_Types].xml": contentTypes,
+        "_rels/.rels": rels,
+        "word/document.xml": documentXml
+      });
+
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `APPLIX-Accounts-${Date.now()}.docx`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+      showToast("تم تحميل ملف Word (.docx) بنجاح.");
+    }
+
+    /* =========================================================================
+       10. EVENT BINDINGS & INIT
+       ========================================================================= */
+    function bindEvents() {
+      $("brandHomeBtn").addEventListener("click", () => {
+        if (state.user) switchTab("homeTab");
+        else showView("landingView");
+      });
+
+      $("goLoginBtn").addEventListener("click", () => {
+        configureLoginPortalUI();
+        showView("loginView");
+      });
+      $("backToLandingBtn").addEventListener("click", () => showView("landingView"));
+      $("startDemoBtn").addEventListener("click", () => enterDemoRole(state.isSuperPortal ? "super_admin" : "student"));
+      $("quickDemoFromLoginBtn").addEventListener("click", () => enterDemoRole(state.isSuperPortal ? "super_admin" : "student"));
+
+      $("loginForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        try {
+          await handleRealLogin($("loginIdentifier").value, $("loginPassword").value);
+        } catch (err) {
+          showToast("بيانات الدخول غير صحيحة: " + (err.message || err), true);
+        }
+      });
+
+      $("topProfileBtn").addEventListener("click", () => switchTab("profileTab"));
+      $("topLogoutBtn").addEventListener("click", async () => {
+        if (!state.demoMode && sb) await sb.auth.signOut();
+        state.user = null;
+        $("topProfileBtn").hidden = true;
+        $("topLogoutBtn").hidden = true;
+        showView("landingView");
+        showToast("تم تسجيل الخروج بنجاح.");
+      });
+
+      // Tabs
+      document.querySelectorAll("#appTabs .tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+
+      // Demo role switch buttons
+      document.querySelectorAll("[data-demo-role]").forEach((btn) => {
+        btn.addEventListener("click", () => enterDemoRole(btn.dataset.demoRole));
+      });
+
+      // Toggle password visibility
+      document.querySelectorAll("[data-toggle-pass]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const inp = $(btn.dataset.togglePass);
+          inp.type = inp.type === "password" ? "text" : "password";
+        });
+      });
+
+      // Profile Avatar selection
+      $("avatarFileInput").addEventListener("change", async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        state.pendingAvatarFile = file;
+        const { dataUrl } = await compressImageToBlob(file, 512);
+        state.pendingAvatarDataUrl = dataUrl;
+        $("profileAvatarImg").src = dataUrl;
+        $("profileAvatarImg").hidden = false;
+        $("profileAvatarFallback").hidden = true;
+      });
+
+      $("profileInfoForm").addEventListener("submit", saveProfileInfo);
+      $("changePasswordForm").addEventListener("submit", handlePasswordChange);
+      $("newPassInput").addEventListener("input", (e) => updatePasswordStrength(e.target.value));
+
+      // Super Admin School Logo Manager
+      $("schoolSelectDropdown").addEventListener("change", () => {
+        state.pendingSchoolLogoFile = null;
+        state.pendingSchoolLogoDataUrl = "";
+        syncLogoManagerPreview();
+      });
+
+      ["pickCircleBtn", "pickSquareBtn"].forEach((id) => {
+        $(id).addEventListener("click", () => {
+          const school = state.schools.find((s) => s.id === state.selectedSchoolId);
+          if (!school) return;
+          school.logo_shape = $(id).dataset.shape;
+          syncLogoManagerPreview();
+        });
+      });
+
+      $("schoolLogoFileInput").addEventListener("change", (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        state.pendingSchoolLogoFile = file;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          state.pendingSchoolLogoDataUrl = ev.target.result;
+          syncLogoManagerPreview();
+        };
+        reader.readAsDataURL(file);
+      });
+
+      $("saveSchoolLogoBtn").addEventListener("click", saveSchoolLogoConfig);
+
+      // Bulk Accounts Import / Export
+      $("bulkRoleSelect").addEventListener("change", (e) => {
+        const map = { student: "STU-2026-", teacher: "TCH-2026-", admin: "ADM-2026-" };
+        $("bulkPrefixInput").value = map[e.target.value] || "STU-2026-";
+        if (state.bulkRows.length) assignBulkCredentials();
+      });
+
+      $("uploadExcelInput").addEventListener("change", async (e) => {
+        const f = e.target.files?.[0];
+        if (f) {
+          try { await parseExcelFile(f); } catch (err) { showToast("خطأ في قراءة Excel: " + err.message, true); }
+          e.target.value = "";
+        }
+      });
+
+      $("uploadWordInput").addEventListener("change", async (e) => {
+        const f = e.target.files?.[0];
+        if (f) {
+          try { await parseWordFile(f); } catch (err) { showToast("خطأ في قراءة Word: " + err.message, true); }
+          e.target.value = "";
+        }
+      });
+
+      $("uploadPdfInput").addEventListener("change", async (e) => {
+        const f = e.target.files?.[0];
+        if (f) {
+          try { await parsePdfFile(f); } catch (err) { showToast("خطأ في قراءة PDF: " + err.message, true); }
+          e.target.value = "";
+        }
+      });
+
+      $("loadSampleStudentsBtn").addEventListener("click", () => {
+        state.bulkRows = cleanExtractedLines([
+          { name: "أحمد محمود السيد", national_id: "30905121400231" },
+          { name: "سلمى خالد إبراهيم", national_id: "30908211401142" },
+          { name: "يوسف طارق عبد الله", national_id: "30902151400895" },
+          { name: "مريم أشرف حسن", national_id: "30911031400516" },
+          { name: "عمر وليد مصطفى", national_id: "30904181400729" }
+        ]);
+        assignBulkCredentials();
+        showToast("تم تحميل كشف تجريبي وتوليد 5 حسابات.");
+      });
+
+      $("regenerateCredsBtn").addEventListener("click", () => {
+        if (!state.bulkRows.length) return showToast("ارفع ملفًا أو حمّل الكشف التجريبي أولًا.", true);
+        state.bulkRows.forEach((r) => { r.password = generateStrongPassword(8); });
+        assignBulkCredentials();
+        showToast("تم تحديث الـ IDs وكلمات المرور.");
+      });
+
+      $("commitSupabaseBulkBtn").addEventListener("click", commitBulkAccountsToSupabase);
+      $("clearBulkBtn").addEventListener("click", () => {
+        state.bulkRows = [];
+        $("bulkProgressBox").hidden = true;
+        renderBulkTable();
+      });
+
+      $("exportPdfBtn").addEventListener("click", exportBulkToPdf);
+      $("exportExcelBtn").addEventListener("click", exportBulkToExcel);
+      $("exportWordBtn").addEventListener("click", exportBulkToWord);
+    }
+
+    async function init() {
+      bindEvents();
+      renderConnectionPill();
+      configureLoginPortalUI();
+
+      // Register Service Worker if hosted on HTTPS/localhost
+      if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      }
+
+      // Check active Supabase session
+      if (sb) {
+        const { data } = await sb.auth.getSession();
+        if (data?.session?.user) {
+          try {
+            await loadSupabaseSessionProfile(data.session.user);
+            return;
+          } catch (e) {
+            console.warn(e);
+          }
+        }
+      }
+
+      // If opened via ?portal=super, jump straight to Super Admin login card
+      if (state.isSuperPortal) {
+        showView("loginView");
+      } else {
+        showView("landingView");
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
