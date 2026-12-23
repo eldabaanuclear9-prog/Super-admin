@@ -1,5 +1,5 @@
-const CACHE_NAME = "applix-pwa-v2";
-const CORE_ASSETS = ["./", "./index.html", "./super.html", "./manifest.json", "./manifest-super.json", "./icon.svg"];
+const CACHE_NAME = "applix-pwa-v4";
+const CORE_ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
