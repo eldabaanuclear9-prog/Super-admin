@@ -283,24 +283,213 @@
     @keyframes fadeUp { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
 
 
-    /* ================= APPLIX AI ASSISTANT (BATCH 2) ================= */
-    .ai-shell { display:flex; flex-direction:column; gap:14px; }
-    .ai-header-card { border-color:var(--accent-teal-border); background:radial-gradient(circle at 85% 10%,rgba(24,210,189,.14),transparent 55%),var(--bg-surface); }
-    .ai-modes { display:flex; flex-wrap:wrap; gap:6px; }
-    .ai-chat-box { display:flex; flex-direction:column; gap:10px; min-height:260px; max-height:56vh; overflow-y:auto; padding:14px; border-radius:16px; background:var(--bg-input); border:1px solid var(--border-subtle); }
-    .ai-msg { display:flex; flex-direction:column; gap:5px; max-width:90%; animation:fadeUp .18s ease; }
-    .ai-msg.user { align-self:flex-start; }
-    .ai-msg.assistant { align-self:flex-end; }
-    .ai-bubble { padding:12px 14px; border-radius:15px; font-size:.9rem; line-height:1.75; white-space:pre-wrap; word-break:break-word; }
-    .ai-msg.user .ai-bubble { background:linear-gradient(135deg,rgba(26,140,255,.24),rgba(24,210,189,.16)); border:1px solid rgba(26,140,255,.4); color:var(--text-primary); border-start-start-radius:4px; }
-    .ai-msg.assistant .ai-bubble { background:var(--bg-elevated); border:1px solid var(--border-subtle); color:var(--text-primary); border-start-end-radius:4px; }
-    .ai-msg-meta { display:flex; align-items:center; gap:8px; font-size:.72rem; color:var(--text-muted); padding-inline:4px; }
-    .ai-copy-btn { background:none; border:none; color:var(--accent-teal); font:inherit; font-size:.72rem; font-weight:700; cursor:pointer; padding:2px 4px; }
-    .ai-quick-row { display:flex; flex-wrap:wrap; gap:6px; }
-    .ai-quick-chip { padding:6px 11px; border-radius:999px; border:1px solid var(--accent-teal-border); background:var(--accent-teal-dim); color:var(--text-primary); font:inherit; font-size:.78rem; font-weight:700; cursor:pointer; transition:.15s; }
-    .ai-quick-chip:hover { border-color:var(--accent-teal); color:var(--accent-teal); }
-    .ai-composer { display:flex; gap:8px; align-items:flex-end; }
-    .ai-composer textarea { min-height:48px; max-height:140px; flex:1; }
+    /* ================= APPLIX AI ASSISTANT (MODERN CHAT + FILES) ================= */
+    .container.ai-full { padding:10px 10px 14px; max-width:900px; }
+    @media (min-width:720px) { .container.ai-full { padding:16px 20px 20px; } }
+    .ai-app {
+      display:flex; flex-direction:column;
+      height:calc(100dvh - var(--topbar-h) - 24px);
+      min-height:520px;
+      border-radius:22px;
+      background:linear-gradient(180deg, rgba(10,25,45,.95), rgba(6,16,31,.98));
+      border:1px solid var(--border-subtle);
+      overflow:hidden;
+      box-shadow:0 18px 48px rgba(0,0,0,.38);
+    }
+    [data-theme="light"] .ai-app {
+      background:linear-gradient(180deg, #ffffff, #f5f9fd);
+      box-shadow:0 12px 32px rgba(15,23,42,.08);
+    }
+    .ai-topbar {
+      display:flex; align-items:center; justify-content:space-between; gap:8px;
+      padding:10px 14px;
+      background:rgba(8,22,40,.92);
+      border-bottom:1px solid var(--border-subtle);
+      flex-shrink:0;
+    }
+    [data-theme="light"] .ai-topbar { background:#fff; }
+    .ai-title-wrap { display:flex; align-items:center; gap:10px; min-width:0; }
+    .ai-logo-badge {
+      width:36px; height:36px; border-radius:12px;
+      background:linear-gradient(135deg, rgba(24,210,189,.22), rgba(26,140,255,.22));
+      border:1px solid var(--accent-teal-border);
+      color:var(--accent-teal);
+      display:grid; place-items:center; flex-shrink:0;
+      box-shadow:0 0 18px rgba(24,210,189,.18);
+    }
+    .ai-title-meta { display:flex; flex-direction:column; min-width:0; line-height:1.25; }
+    .ai-title-meta strong { font-size:.95rem; font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .ai-ctx-pill {
+      display:inline-flex; align-items:center; gap:5px;
+      padding:0; border:none; background:transparent;
+      color:var(--accent-teal); font:inherit; font-size:.73rem; font-weight:700;
+      cursor:pointer; text-align:start; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    }
+    .ai-top-actions { display:flex; align-items:center; gap:6px; flex-shrink:0; }
+    .ai-icon-act {
+      width:34px; height:34px; border-radius:10px;
+      border:1px solid var(--border-subtle); background:var(--bg-elevated);
+      color:var(--text-secondary); display:grid; place-items:center; cursor:pointer; transition:.15s;
+    }
+    .ai-icon-act:hover, .ai-icon-act.active { border-color:var(--accent-teal); color:var(--accent-teal); background:var(--accent-teal-dim); }
+    .ai-settings-drawer {
+      padding:12px 14px;
+      background:rgba(7,19,35,.95);
+      border-bottom:1px solid var(--border-subtle);
+      display:flex; flex-direction:column; gap:10px;
+      flex-shrink:0;
+      animation:fadeUp .15s ease;
+    }
+    [data-theme="light"] .ai-settings-drawer { background:#f1f6fb; }
+    .ai-modes-row { display:flex; flex-wrap:wrap; gap:6px; }
+    .ai-mode-pill {
+      padding:6px 12px; border-radius:999px;
+      border:1px solid var(--border-subtle); background:var(--bg-surface);
+      color:var(--text-secondary); font:inherit; font-size:.78rem; font-weight:700;
+      cursor:pointer; transition:.15s;
+    }
+    .ai-mode-pill.active {
+      background:var(--accent-teal-dim); border-color:var(--accent-teal); color:var(--accent-teal);
+    }
+    .ai-feed {
+      flex:1; overflow-y:auto; padding:16px 14px;
+      display:flex; flex-direction:column; gap:14px;
+      scroll-behavior:smooth;
+    }
+    .ai-empty {
+      margin:auto; width:100%; max-width:560px;
+      display:flex; flex-direction:column; align-items:center; text-align:center; gap:14px;
+      padding:16px 6px;
+    }
+    .ai-empty-orb {
+      width:60px; height:60px; border-radius:20px;
+      background:linear-gradient(135deg, rgba(24,210,189,.2), rgba(26,140,255,.22));
+      border:1.5px solid var(--accent-teal-border);
+      color:var(--accent-teal); display:grid; place-items:center;
+      box-shadow:0 0 32px rgba(24,210,189,.24);
+    }
+    .ai-empty h2 { margin:0; font-size:1.2rem; font-weight:900; }
+    .ai-empty p { margin:0; font-size:.86rem; color:var(--text-secondary); max-width:420px; }
+    .ai-suggest-grid {
+      display:grid; grid-template-columns:1fr; gap:8px; width:100%; margin-top:4px;
+    }
+    @media (min-width:560px) { .ai-suggest-grid { grid-template-columns:repeat(2,1fr); } }
+    .ai-suggest-card {
+      padding:11px 13px; border-radius:14px;
+      border:1px solid var(--border-subtle); background:var(--bg-elevated);
+      color:var(--text-primary); font:inherit; font-size:.82rem; font-weight:700;
+      text-align:start; cursor:pointer; transition:.16s ease;
+      display:flex; align-items:flex-start; gap:8px; line-height:1.5;
+    }
+    .ai-suggest-card:hover { border-color:var(--accent-teal); background:var(--accent-teal-dim); transform:translateY(-1px); }
+    .ai-suggest-card .ico { color:var(--accent-teal); margin-top:2px; }
+
+    .ai-row { display:flex; align-items:flex-start; gap:9px; width:100%; animation:fadeUp .18s ease; }
+    .ai-row.user { justify-content:flex-start; }
+    .ai-row.assistant { justify-content:flex-end; }
+    .ai-bot-av {
+      width:30px; height:30px; border-radius:10px;
+      background:linear-gradient(135deg, rgba(24,210,189,.22), rgba(26,140,255,.22));
+      border:1px solid var(--accent-teal-border); color:var(--accent-teal);
+      display:grid; place-items:center; flex-shrink:0; margin-top:2px;
+    }
+    .ai-msg-col { display:flex; flex-direction:column; gap:4px; max-width:86%; min-width:0; }
+    @media (min-width:720px) { .ai-msg-col { max-width:76%; } }
+    .ai-bubble {
+      padding:11px 14px; border-radius:18px;
+      font-size:.9rem; line-height:1.75; word-break:break-word;
+    }
+    .ai-row.user .ai-bubble {
+      background:linear-gradient(135deg, #1258c4, #0f7687);
+      color:#f8fcff; border:1px solid rgba(56,189,248,.35);
+      border-start-start-radius:5px;
+      box-shadow:0 6px 18px rgba(14,116,144,.22);
+    }
+    .ai-row.assistant .ai-bubble {
+      background:var(--bg-elevated);
+      border:1px solid var(--border-subtle);
+      color:var(--text-primary);
+      border-start-end-radius:5px;
+    }
+    .ai-bubble p { margin:0 0 8px; }
+    .ai-bubble p:last-child { margin-bottom:0; }
+    .ai-bubble h3, .ai-bubble h4 { margin:10px 0 5px; font-size:.96rem; font-weight:900; color:var(--accent-teal); }
+    .ai-bubble h3:first-child, .ai-bubble h4:first-child { margin-top:0; }
+    .ai-bubble ul, .ai-bubble ol { margin:4px 0 8px; padding-inline-start:20px; }
+    .ai-bubble li { margin-bottom:4px; }
+    .ai-bubble pre {
+      margin:8px 0; padding:10px 12px; border-radius:10px;
+      background:rgba(4,12,24,.9); border:1px solid var(--border-subtle);
+      color:#e2f1ff; font-family:var(--font-mono); font-size:.8rem;
+      overflow-x:auto; direction:ltr; text-align:left; white-space:pre;
+    }
+    [data-theme="light"] .ai-bubble pre { background:#0f172a; color:#f1f5f9; }
+    .ai-att-thumb {
+      display:block; max-width:210px; max-height:170px; border-radius:12px;
+      object-fit:cover; margin-bottom:8px; border:1px solid rgba(255,255,255,.22);
+    }
+    .ai-att-badge {
+      display:inline-flex; align-items:center; gap:6px;
+      padding:5px 10px; border-radius:10px; margin-bottom:7px;
+      background:rgba(255,255,255,.14); font-size:.76rem; font-weight:700;
+      max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+    }
+    .ai-msg-meta { display:flex; align-items:center; gap:8px; font-size:.71rem; color:var(--text-muted); padding-inline:4px; }
+    .ai-copy-btn {
+      display:inline-flex; align-items:center; gap:4px;
+      background:none; border:none; color:var(--accent-teal);
+      font:inherit; font-size:.72rem; font-weight:700; cursor:pointer; padding:2px 4px;
+    }
+    .ai-typing { display:inline-flex; align-items:center; gap:5px; padding:4px 2px; }
+    .ai-typing span {
+      width:7px; height:7px; border-radius:50%; background:var(--accent-teal);
+      animation:aiBounce 1.2s infinite ease-in-out;
+    }
+    .ai-typing span:nth-child(2) { animation-delay:.18s; }
+    .ai-typing span:nth-child(3) { animation-delay:.36s; }
+    @keyframes aiBounce { 0%,80%,100% { transform:scale(.65); opacity:.4; } 40% { transform:scale(1.1); opacity:1; } }
+
+    .ai-composer-wrap {
+      padding:10px 12px 12px;
+      background:rgba(8,22,40,.94);
+      border-top:1px solid var(--border-subtle);
+      display:flex; flex-direction:column; gap:8px;
+      flex-shrink:0;
+    }
+    [data-theme="light"] .ai-composer-wrap { background:#fff; }
+    .ai-pending-file {
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+      padding:7px 10px; border-radius:13px;
+      background:var(--accent-teal-dim); border:1px solid var(--accent-teal-border);
+      font-size:.8rem; font-weight:700;
+    }
+    .ai-pending-file img { width:38px; height:38px; border-radius:8px; object-fit:cover; flex-shrink:0; }
+    .ai-pill-bar {
+      display:flex; align-items:flex-end; gap:8px;
+      padding:6px 8px; border-radius:22px;
+      background:var(--bg-input); border:1.5px solid var(--border-subtle);
+      transition:border-color .18s, box-shadow .18s;
+    }
+    .ai-pill-bar:focus-within { border-color:var(--accent-teal); box-shadow:0 0 0 3px rgba(24,210,189,.13); }
+    .ai-attach-btn {
+      width:40px; height:40px; border-radius:50%;
+      border:none; background:rgba(148,184,214,.12); color:var(--text-primary);
+      display:grid; place-items:center; cursor:pointer; flex-shrink:0; transition:.15s;
+    }
+    .ai-attach-btn:hover { background:var(--accent-teal-dim); color:var(--accent-teal); }
+    .ai-pill-input {
+      flex:1; border:none; background:transparent; color:var(--text-primary);
+      font:inherit; font-size:.92rem; line-height:1.5;
+      padding:8px 4px; min-height:40px; max-height:120px; resize:none; outline:none;
+    }
+    .ai-send-circle {
+      width:40px; height:40px; border-radius:50%; border:none;
+      background:linear-gradient(135deg, var(--accent-teal), #1a8cff);
+      color:#041521; display:grid; place-items:center; cursor:pointer; flex-shrink:0;
+      box-shadow:0 4px 14px rgba(24,210,189,.3); transition:transform .15s, opacity .15s;
+    }
+    .ai-send-circle:active { transform:scale(.94); }
+    .ai-send-circle:disabled { opacity:.5; cursor:not-allowed; }
     .ai-mcq-item { padding:12px 14px; border-radius:14px; border:1px solid var(--border-subtle); background:var(--bg-elevated); display:flex; flex-direction:column; gap:8px; }
     .ai-mcq-item.checked { border-color:var(--accent-teal-border); }
 
@@ -413,6 +602,9 @@
       spark: svgIco('<path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2z"/>', 17),
       send: svgIco('<line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>', 17),
       copy: svgIco('<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>', 14),
+      paperclip: svgIco('<path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/>', 19),
+      file: svgIco('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>', 16),
+      back: svgIco('<polyline points="9 18 15 12 9 6"/>', 18),
     };
 
     const FILE_CATEGORIES = ["كتب دراسية", "مذكرات وشرح", "امتحانات سابقة", "مراجعات نهائية", "عروض تقديمية وفيديوهات"];
@@ -452,7 +644,7 @@
       bulkSchoolId: null, bulkRows: [],
       studentStatsCache: { userId: null, points: 0, rank: "#—", loadedAt: 0 },
       aiMode: "explain", aiSubject: "عام", aiMessages: [], aiLoadedUserId: null,
-      aiQuota: { remaining: null, limit: null }, aiGeneratedMcqs: [],
+      aiQuota: { remaining: null, limit: null }, aiGeneratedMcqs: [], aiSettingsOpen: false, aiPendingFile: null,
     };
 
     function showToast(msg, isError = false) {
@@ -1370,10 +1562,129 @@
     }
 
     function formatAiTextHtml(raw) {
-      let safe = esc(raw || "");
-      safe = safe.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
-      safe = safe.replace(/`([^`]+)`/g, '<span class="code-chip">$1</span>');
-      return safe;
+      const text = String(raw || "").replace(/\r\n/g, "\n");
+      // Split fenced code blocks first so their content isn't altered
+      const parts = text.split(/```([\s\S]*?)```/g);
+      let out = "";
+      for (let i = 0; i < parts.length; i++) {
+        if (i % 2 === 1) {
+          const codeBody = parts[i].replace(/^[a-zA-Z0-9_+-]+\n/, "");
+          out += `<pre><code>${esc(codeBody.trim())}</code></pre>`;
+          continue;
+        }
+        const lines = parts[i].split("\n");
+        let inUl = false, inOl = false;
+        const closeLists = () => {
+          if (inUl) { out += "</ul>"; inUl = false; }
+          if (inOl) { out += "</ol>"; inOl = false; }
+        };
+        const inlineFmt = (s) => {
+          let h = esc(s);
+          h = h.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+          h = h.replace(/`([^`]+)`/g, '<span class="code-chip">$1</span>');
+          return h;
+        };
+        for (const line of lines) {
+          const t = line.trim();
+          if (!t) { closeLists(); continue; }
+          if (/^#{1,3}\s+/.test(t)) {
+            closeLists();
+            out += `<h4>${inlineFmt(t.replace(/^#{1,3}\s+/, ""))}</h4>`;
+          } else if (/^[-*•]\s+/.test(t)) {
+            if (inOl) { out += "</ol>"; inOl = false; }
+            if (!inUl) { out += "<ul>"; inUl = true; }
+            out += `<li>${inlineFmt(t.replace(/^[-*•]\s+/, ""))}</li>`;
+          } else if (/^\d+[\.\)]\s+/.test(t)) {
+            if (inUl) { out += "</ul>"; inUl = false; }
+            if (!inOl) { out += "<ol>"; inOl = true; }
+            out += `<li>${inlineFmt(t.replace(/^\d+[\.\)]\s+/, ""))}</li>`;
+          } else {
+            closeLists();
+            out += `<p>${inlineFmt(t)}</p>`;
+          }
+        }
+        closeLists();
+      }
+      return out || `<p>${esc(text)}</p>`;
+    }
+
+    function readFileAsBase64(file) {
+      return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => {
+          const res = String(r.result || "");
+          resolve({ dataUrl: res, base64: res.split(",")[1] || "" });
+        };
+        r.onerror = () => reject(new Error("تعذر قراءة الملف."));
+        r.readAsDataURL(file);
+      });
+    }
+
+    async function prepareAiAttachment(file) {
+      const name = file.name || "ملف";
+      const ext = name.split(".").pop().toLowerCase();
+      const mime = guessMimeType(name, file.type);
+
+      // 1) Images -> Compress to max 1280px JPEG for crisp fast vision analysis
+      if (mime.startsWith("image/") || ["png", "jpg", "jpeg", "webp"].includes(ext)) {
+        const { dataUrl } = await compressImageToBlob(file, 1280);
+        return {
+          name, size: file.size, kind: "image", mime_type: "image/jpeg",
+          previewUrl: dataUrl, base64: dataUrl.split(",")[1] || "", extracted_text: null,
+        };
+      }
+
+      // 2) PDF -> Send directly as inlineData if <= 3.2MB (native Gemini PDF vision!), else extract text with pdf.js
+      if (ext === "pdf" || mime === "application/pdf") {
+        if (file.size <= 3.2 * 1024 * 1024) {
+          const { base64 } = await readFileAsBase64(file);
+          return {
+            name, size: file.size, kind: "pdf", mime_type: "application/pdf",
+            previewUrl: "", base64, extracted_text: null,
+          };
+        }
+        if (window.pdfjsLib) {
+          const pdf = await window.pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+          const chunks = [];
+          const maxP = Math.min(pdf.numPages, 25);
+          for (let p = 1; p <= maxP; p++) {
+            const page = await pdf.getPage(p);
+            const content = await page.getTextContent();
+            chunks.push(content.items.map((it) => it.str).join(" "));
+          }
+          const txt = chunks.join("\n").trim();
+          if (!txt) throw new Error("ملف الـ PDF أكبر من 3 ميجا ولا يحتوي نصًا قابلًا للاستخراج، يرجى ضغطه أو تصوير الصفحة.");
+          return {
+            name, size: file.size, kind: "pdf", mime_type: "text/plain",
+            previewUrl: "", base64: null, extracted_text: txt.slice(0, 18000),
+          };
+        }
+        throw new Error("حجم ملف الـ PDF كبير جدًا (الحد الأقصى 3 ميجابايت).");
+      }
+
+      // 3) Word (.docx) -> Extract text via mammoth
+      if (ext === "docx") {
+        if (!window.mammoth) throw new Error("مكتبة قراءة Word غير جاهزة.");
+        const res = await window.mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() });
+        const txt = String(res.value || "").trim();
+        if (!txt) throw new Error("لم يتم العثور على نص داخل ملف Word.");
+        return {
+          name, size: file.size, kind: "doc", mime_type: "text/plain",
+          previewUrl: "", base64: null, extracted_text: txt.slice(0, 18000),
+        };
+      }
+
+      // 4) Plain text / CSV / Code files
+      if (["txt", "csv", "md", "json", "py", "js", "html", "css"].includes(ext) || mime.startsWith("text/")) {
+        const txt = (await file.text()).trim();
+        if (!txt) throw new Error("الملف النصي فارغ.");
+        return {
+          name, size: file.size, kind: "text", mime_type: "text/plain",
+          previewUrl: "", base64: null, extracted_text: txt.slice(0, 18000),
+        };
+      }
+
+      throw new Error("الصيغ المدعومة: الصور (JPG/PNG/WEBP)، ملفات PDF، مستندات Word (.docx)، والملفات النصية.");
     }
 
     async function renderAiAssistantView() {
@@ -1385,7 +1696,6 @@
 
       $("mainView").innerHTML = `<div class="notice">جارٍ تجهيز المساعد الذكي APPLIX AI...</div>`;
 
-      // Load subjects & chat history
       let subjects = [];
       if (sid) {
         try { const cur = await loadCurriculum(sid); subjects = cur.subjects || []; } catch (_) {}
@@ -1394,6 +1704,7 @@
       if (STATE.aiLoadedUserId !== uid) {
         STATE.aiLoadedUserId = uid;
         STATE.aiMode = isStudent ? "explain" : "lesson_plan";
+        STATE.aiPendingFile = null;
         try {
           const { data: hist, error: hErr } = await sb
             .from("ai_chat_history")
@@ -1414,117 +1725,176 @@
 
       const modeList = isStudent
         ? [
-            { id: "explain", label: "شرح مبسّط خطوة بخطوة" },
-            { id: "summarize", label: "تلخيص سريع للامتحان" },
+            { id: "explain", label: "شرح مبسّط" },
+            { id: "summarize", label: "تلخيص سريع" },
             { id: "quiz", label: "تدريب 3 أسئلة" },
-            { id: "solve_hint", label: "توجيه للحل بدون غش" },
+            { id: "solve_hint", label: "توجيه للحل" },
           ]
         : [
-            { id: "lesson_plan", label: "تحضير خطة درس" },
-            { id: "activities", label: "أنشطة ومشروعات عملية" },
-            { id: "simplify", label: "تبسيط مفهوم تقني" },
-            { id: "announcement", label: "صياغة إعلان مدرسي" },
+            { id: "lesson_plan", label: "خطة درس" },
+            { id: "activities", label: "أنشطة عملية" },
+            { id: "simplify", label: "تبسيط مفهوم" },
+            { id: "announcement", label: "صياغة إعلان" },
           ];
 
       if (!modeList.some((m) => m.id === STATE.aiMode)) STATE.aiMode = modeList[0].id;
+      const getModeLabel = () => modeList.find((m) => m.id === STATE.aiMode)?.label || "";
 
       const quickPrompts = isStudent
         ? [
-            "اشرح لي الفرق بين التيار المتردد والمستمر مع مثال عملي",
+            "اشرح لي الفرق بين التيار المتردد والمستمر بمثال عملي",
             "لخّص أهم قواعد السلامة والصحة المهنية في الورش",
             "اختبرني في 3 أسئلة سريعة عن أساسيات البرمجة",
-            "كيف أنظم وقت المذاكرة قبل الامتحانات العملية والنظرية؟",
+            "كيف أذاكر بذكاء قبل الامتحانات العملية والنظرية؟",
           ]
         : [
-            "اعدّ لي خطة درس تفاعلي مدتها 45 دقيقة مع أهداف وتقييم ختامي",
-            "اقترح 3 أفكار مشروعات تطبيقية بسيطة لطلاب الصف الثاني",
-            "اكتب صياغة إعلان رسمي للطلاب حول موعد الاختبارات العملية",
-            "كيف أبسّط مفهوم دوائر التحكم المنطقي PLC للطلاب المبتدئين؟",
+            "اعدّ خطة درس تفاعلي 45 دقيقة مع أهداف وتقييم ختامي",
+            "اقترح 3 أفكار مشروعات تطبيقية بسيطة للطلاب",
+            "اكتب إعلانًا رسميًا للطلاب عن موعد الاختبارات العملية",
+            "كيف أبسّط مفهوم دوائر التحكم المنطقي PLC للطلاب؟",
           ];
 
-      const renderMessagesHtml = () => {
+      const renderFeedHtml = () => {
         if (!STATE.aiMessages.length) {
-          return `<div style="margin:auto;text-align:center;padding:24px 12px;max-width:460px;">
-            <div class="feature-ico" style="margin:0 auto 10px;">${ICO.spark}</div>
-            <strong style="display:block;font-size:1rem;margin-bottom:6px;">${isStudent ? "مرحبًا بك في المعلم الذكي — APPLIX AI" : "مرحبًا بك في مساعد المدرس والإدارة — APPLIX AI"}</strong>
-            <div class="text-xs muted">${isStudent ? "اختر المادة والأسلوب المناسب واكتب أي سؤال في منهجك، وسأساعدك على الفهم خطوة بخطوة." : "اطلب خطط دروس أو تبسيط مفاهيم أو أنشطة عملية، أو استخدم مولّد أسئلة MCQ مباشرة داخل صفحة الاختبارات."}</div>
+          return `<div class="ai-empty">
+            <div class="ai-empty-orb">${ICO.spark}</div>
+            <h2>${isStudent ? "أهلًا بك في المعلم الذكي — APPLIX AI" : "مساعد المدرس والإدارة — APPLIX AI"}</h2>
+            <p>${isStudent ? "اسأل في أي مادة أو ارفع صورة مسألة أو ملف PDF أو Word وسأشرحه لك خطوة بخطوة." : "ارفع مذكرة PDF أو Word أو صورة لتحليلها، أو اطلب تحضير درس وأنشطة عملية فورًا."}</p>
+            <div class="ai-suggest-grid">
+              ${quickPrompts.map((p, i) => `<button type="button" class="ai-suggest-card" data-aiquick="${i}">${ICO.spark}<span>${esc(p)}</span></button>`).join("")}
+            </div>
           </div>`;
         }
-        return STATE.aiMessages.map((m, idx) => `
-          <div class="ai-msg ${m.role === "user" ? "user" : "assistant"}">
-            <div class="ai-bubble">${formatAiTextHtml(m.text)}</div>
-            <div class="ai-msg-meta">
-              <span>${m.role === "user" ? "أنت" : "APPLIX AI"}</span>
-              ${m.subject ? `<span>· ${esc(m.subject)}</span>` : ""}
-              ${m.role === "assistant" ? `<button type="button" class="ai-copy-btn" data-copy-ai="${idx}">${ICO.copy} نسخ</button>` : ""}
+        return STATE.aiMessages.map((m, idx) => {
+          const isUser = m.role === "user";
+          const attHtml = m.attPreview
+            ? `<img class="ai-att-thumb" src="${esc(m.attPreview)}" alt="صورة مرفقة" />`
+            : m.attName
+            ? `<div class="ai-att-badge">${ICO.file} <span>${esc(m.attName)}</span></div>`
+            : "";
+          return `<div class="ai-row ${isUser ? "user" : "assistant"}">
+            ${!isUser ? `<div class="ai-bot-av">${ICO.spark}</div>` : ""}
+            <div class="ai-msg-col">
+              <div class="ai-bubble">${attHtml}${isUser ? `<p>${esc(m.text).replace(/\n/g, "<br/>")}</p>` : formatAiTextHtml(m.text)}</div>
+              <div class="ai-msg-meta">
+                <span>${isUser ? "أنت" : "APPLIX AI"}</span>
+                ${m.subject ? `<span>· ${esc(m.subject)}</span>` : ""}
+                ${!isUser ? `<button type="button" class="ai-copy-btn" data-copy-ai="${idx}">${ICO.copy} نسخ</button>` : ""}
+              </div>
             </div>
-          </div>`).join("");
+          </div>`;
+        }).join("");
+      };
+
+      const renderPendingFileHtml = () => {
+        const pf = STATE.aiPendingFile;
+        if (!pf) return "";
+        return `<div class="ai-pending-file">
+          <div class="row" style="min-width:0;gap:8px;">
+            ${pf.previewUrl ? `<img src="${esc(pf.previewUrl)}" alt="معاينة" />` : `<div class="ai-bot-av" style="width:34px;height:34px;">${ICO.file}</div>`}
+            <div style="min-width:0;">
+              <div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:58vw;">${esc(pf.name)}</div>
+              <div class="text-xs muted">${esc(formatBytes(pf.size))} · جاهز للإرسال</div>
+            </div>
+          </div>
+          <button type="button" class="ai-icon-act" id="aiRemoveFileBtn" aria-label="إزالة الملف">×</button>
+        </div>`;
       };
 
       const quotaText = STATE.aiQuota.remaining !== null
-        ? `المتبقي اليوم: ${STATE.aiQuota.remaining} / ${STATE.aiQuota.limit}`
-        : (isStudent ? "حد يومي: 25 سؤال" : "محرك APPLIX AI متصل");
+        ? `${STATE.aiQuota.remaining}/${STATE.aiQuota.limit}`
+        : (isStudent ? "25/يوم" : "AI");
 
       $("mainView").innerHTML = `
-        <div class="ai-shell">
-          <div class="row-between">
-            <button type="button" class="btn btn-outline btn-sm" id="aiBackBtn">← العودة للوحة الرئيسية</button>
-            <div class="row" style="gap:6px;flex-wrap:wrap;">
-              <span class="chip chip-teal" id="aiQuotaChip">${ICO.spark} ${esc(quotaText)}</span>
-              ${!isStudent ? `<button type="button" class="btn btn-gold btn-sm" id="aiGoExamsBtn">مولّد أسئلة MCQ</button>` : ""}
+        <div class="ai-app">
+          <div class="ai-topbar">
+            <div class="ai-title-wrap">
+              <button type="button" class="ai-icon-act" id="aiBackBtn" title="العودة">${ICO.back}</button>
+              <div class="ai-logo-badge">${ICO.spark}</div>
+              <div class="ai-title-meta">
+                <strong>${isStudent ? "المعلم الذكي — APPLIX AI" : "مساعد APPLIX AI"}</strong>
+                <button type="button" class="ai-ctx-pill" id="aiCtxToggle">
+                  <span id="aiCtxLabel">${esc(STATE.aiSubject)} · ${esc(getModeLabel())}</span>
+                </button>
+              </div>
+            </div>
+            <div class="ai-top-actions">
+              <span class="chip chip-teal mono" id="aiQuotaChip" style="padding:3px 8px;font-size:.72rem;">${esc(quotaText)}</span>
+              ${!isStudent ? `<button type="button" class="btn btn-gold btn-sm" id="aiGoExamsBtn" style="min-height:34px;padding:0 10px;font-size:.76rem;">MCQ</button>` : ""}
+              <button type="button" class="ai-icon-act ${STATE.aiSettingsOpen ? "active" : ""}" id="aiSettingsBtn" title="تغيير المادة والأسلوب">${ICO.sliders}</button>
+              <button type="button" class="ai-icon-act" id="aiClearBtn" title="محادثة جديدة">${ICO.trash}</button>
             </div>
           </div>
 
-          <section class="card ai-header-card stack">
-            <div class="row-between">
-              <div>
-                <h1 style="margin:0;font-size:1.3rem;font-weight:900;">${isStudent ? "المعلم الذكي — APPLIX AI" : "مساعد المدرس والإدارة — APPLIX AI"}</h1>
-                <div class="text-xs muted">${esc(school?.name_ar || "منصة APPLIX للتعليم التطبيقي")}</div>
-              </div>
-              <button type="button" class="btn btn-danger btn-sm" id="aiClearBtn">${ICO.trash} مسح المحادثة</button>
+          <div class="ai-settings-drawer" id="aiSettingsDrawer" ${STATE.aiSettingsOpen ? "" : "hidden"}>
+            <div class="field" style="margin:0;">
+              <label class="field-label text-xs" for="aiSubSel">المادة الدراسية</label>
+              <select class="input" id="aiSubSel" style="min-height:40px;">
+                <option value="عام" ${STATE.aiSubject === "عام" ? "selected" : ""}>عام / مهارات تقنية</option>
+                ${subjects.map((s) => `<option value="${esc(s.name_ar)}" ${STATE.aiSubject === s.name_ar ? "selected" : ""}>${esc(s.name_ar)}</option>`).join("")}
+              </select>
             </div>
-
-            <div class="grid-2" style="gap:10px;">
-              <div class="field" style="margin:0;">
-                <label class="field-label text-xs" for="aiSubSel">المادة الدراسية</label>
-                <select class="input" id="aiSubSel">
-                  <option value="عام" ${STATE.aiSubject === "عام" ? "selected" : ""}>عام / مهارات تقنية</option>
-                  ${subjects.map((s) => `<option value="${esc(s.name_ar)}" ${STATE.aiSubject === s.name_ar ? "selected" : ""}>${esc(s.name_ar)}</option>`).join("")}
-                </select>
-              </div>
-              <div class="field" style="margin:0;">
-                <label class="field-label text-xs">أسلوب المساعدة</label>
-                <div class="ai-modes">
-                  ${modeList.map((m) => `<button type="button" class="btn btn-sm ${STATE.aiMode === m.id ? "btn-teal" : "btn-outline"}" data-aimode="${m.id}">${esc(m.label)}</button>`).join("")}
-                </div>
+            <div>
+              <div class="field-label text-xs" style="margin-bottom:6px;">أسلوب المساعدة</div>
+              <div class="ai-modes-row">
+                ${modeList.map((m) => `<button type="button" class="ai-mode-pill ${STATE.aiMode === m.id ? "active" : ""}" data-aimode="${m.id}">${esc(m.label)}</button>`).join("")}
               </div>
             </div>
+          </div>
 
-            <div class="ai-chat-box" id="aiChatBox">${renderMessagesHtml()}</div>
+          <div class="ai-feed" id="aiChatBox">${renderFeedHtml()}</div>
 
-            <div class="ai-quick-row">
-              ${quickPrompts.map((p, i) => `<button type="button" class="ai-quick-chip" data-aiquick="${i}">${esc(p)}</button>`).join("")}
-            </div>
-
-            <form id="aiForm" class="ai-composer">
-              <textarea id="aiInput" class="input" rows="2" placeholder="${isStudent ? "اكتب سؤالك هنا أو الصق فقرة تريد شرحها..." : "اكتب موضوع الدرس أو الطلب الذي تريد تجهيزه..."}"></textarea>
-              <button type="submit" class="btn btn-primary" id="aiSendBtn" style="min-height:48px;">${ICO.send} إرسال</button>
+          <div class="ai-composer-wrap">
+            <div id="aiPendingWrap">${renderPendingFileHtml()}</div>
+            <form id="aiForm" class="ai-pill-bar">
+              <input type="file" id="aiFileInput" accept="image/*,.pdf,.docx,.txt,.csv,.md,.json,.py,.js,.html,.css" hidden />
+              <button type="button" class="ai-attach-btn" id="aiAttachBtn" title="إرفاق صورة أو ملف PDF أو Word">${ICO.paperclip}</button>
+              <textarea id="aiInput" class="ai-pill-input" rows="1" placeholder="اكتب سؤالك أو أرفق صورة / PDF / Word..."></textarea>
+              <button type="submit" class="ai-send-circle" id="aiSendBtn" aria-label="إرسال">${ICO.send}</button>
             </form>
-          </section>
+          </div>
         </div>`;
 
       const chatBox = $("aiChatBox");
+      const inp = $("aiInput");
       chatBox.scrollTop = chatBox.scrollHeight;
 
-      const bindCopyBtns = () => {
+      const updateCtxLabel = () => {
+        if ($("aiCtxLabel")) $("aiCtxLabel").textContent = `${STATE.aiSubject} · ${getModeLabel()}`;
+      };
+
+      const bindFeedEvents = () => {
         document.querySelectorAll("[data-copy-ai]").forEach((b) => b.addEventListener("click", async () => {
           const msg = STATE.aiMessages[Number(b.getAttribute("data-copy-ai"))];
           if (!msg) return;
           try { await navigator.clipboard.writeText(msg.text); showToast("تم نسخ الإجابة بنجاح."); }
           catch { showToast("تعذر النسخ التلقائي.", true); }
         }));
+        document.querySelectorAll("[data-aiquick]").forEach((b) => b.addEventListener("click", () => {
+          inp.value = quickPrompts[Number(b.getAttribute("data-aiquick"))];
+          inp.style.height = "auto";
+          inp.style.height = Math.min(120, inp.scrollHeight) + "px";
+          inp.focus();
+        }));
       };
-      bindCopyBtns();
+      bindFeedEvents();
+
+      const syncPendingWrap = () => {
+        $("aiPendingWrap").innerHTML = renderPendingFileHtml();
+        if ($("aiRemoveFileBtn")) $("aiRemoveFileBtn").addEventListener("click", () => {
+          STATE.aiPendingFile = null;
+          syncPendingWrap();
+        });
+      };
+      syncPendingWrap();
+
+      const toggleSettings = () => {
+        STATE.aiSettingsOpen = !STATE.aiSettingsOpen;
+        $("aiSettingsDrawer").hidden = !STATE.aiSettingsOpen;
+        $("aiSettingsBtn").classList.toggle("active", STATE.aiSettingsOpen);
+      };
+      $("aiSettingsBtn").addEventListener("click", toggleSettings);
+      $("aiCtxToggle").addEventListener("click", toggleSettings);
 
       $("aiBackBtn").addEventListener("click", () => { STATE.route = routeByRole(); render(); });
       if ($("aiGoExamsBtn")) $("aiGoExamsBtn").addEventListener("click", () => {
@@ -1534,77 +1904,130 @@
         render();
       });
 
-      $("aiSubSel").addEventListener("change", (e) => { STATE.aiSubject = e.target.value; });
+      $("aiSubSel").addEventListener("change", (e) => { STATE.aiSubject = e.target.value; updateCtxLabel(); });
       document.querySelectorAll("[data-aimode]").forEach((b) => b.addEventListener("click", () => {
         STATE.aiMode = b.getAttribute("data-aimode");
-        document.querySelectorAll("[data-aimode]").forEach((x) => {
-          x.classList.toggle("btn-teal", x.getAttribute("data-aimode") === STATE.aiMode);
-          x.classList.toggle("btn-outline", x.getAttribute("data-aimode") !== STATE.aiMode);
-        });
+        document.querySelectorAll("[data-aimode]").forEach((x) => x.classList.toggle("active", x.getAttribute("data-aimode") === STATE.aiMode));
+        updateCtxLabel();
       }));
 
-      document.querySelectorAll("[data-aiquick]").forEach((b) => b.addEventListener("click", () => {
-        $("aiInput").value = quickPrompts[Number(b.getAttribute("data-aiquick"))];
-        $("aiInput").focus();
-      }));
+      // Auto-resize textarea + Enter to send on desktop
+      inp.addEventListener("input", () => {
+        inp.style.height = "auto";
+        inp.style.height = Math.min(120, inp.scrollHeight) + "px";
+      });
+      inp.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey && window.innerWidth >= 720) {
+          e.preventDefault();
+          $("aiForm").requestSubmit();
+        }
+      });
+
+      // Attachment picker (Images / PDF / Word / Text)
+      $("aiAttachBtn").addEventListener("click", () => $("aiFileInput").click());
+      $("aiFileInput").addEventListener("change", async (e) => {
+        const file = e.target.files?.[0];
+        e.target.value = "";
+        if (!file) return;
+        const attBtn = $("aiAttachBtn");
+        attBtn.disabled = true;
+        try {
+          showToast("جارٍ تجهيز الملف المرفق...");
+          STATE.aiPendingFile = await prepareAiAttachment(file);
+          syncPendingWrap();
+          showToast(`تم إرفاق: ${file.name}`);
+        } catch (err) {
+          showToast(err.message || "تعذر قراءة الملف المرفق.", true);
+        } finally {
+          attBtn.disabled = false;
+        }
+      });
 
       $("aiClearBtn").addEventListener("click", async () => {
-        if (!STATE.aiMessages.length) return;
-        if (!confirm("مسح سجل المحادثة الحالية؟")) return;
+        if (!STATE.aiMessages.length && !STATE.aiPendingFile) return;
+        if (!confirm("بدء محادثة جديدة ومسح السجل الحالي؟")) return;
         STATE.aiMessages = [];
+        STATE.aiPendingFile = null;
         try { await sb.from("ai_chat_history").delete().eq("user_id", uid); } catch (_) {}
-        chatBox.innerHTML = renderMessagesHtml();
-        showToast("تم مسح المحادثة.");
+        syncPendingWrap();
+        chatBox.innerHTML = renderFeedHtml();
+        bindFeedEvents();
+        showToast("تم بدء محادثة جديدة.");
       });
 
       $("aiForm").addEventListener("submit", async (e) => {
         e.preventDefault();
-        const text = $("aiInput").value.trim();
-        if (!text) return;
-        const btn = $("aiSendBtn"), origHtml = btn.innerHTML;
-        btn.disabled = true; btn.textContent = "جارٍ التفكير...";
-        $("aiInput").value = "";
+        const text = inp.value.trim();
+        const att = STATE.aiPendingFile;
+        if (!text && !att) return;
 
-        const userMsg = { role: "user", text, subject: STATE.aiSubject, createdAt: new Date().toISOString() };
+        const btn = $("aiSendBtn");
+        btn.disabled = true;
+        inp.value = "";
+        inp.style.height = "40px";
+        STATE.aiPendingFile = null;
+        syncPendingWrap();
+
+        const displayText = text || "اشرح لي هذا الملف المرفق.";
+        const userMsg = {
+          role: "user",
+          text: displayText,
+          subject: STATE.aiSubject,
+          attName: att?.name || "",
+          attPreview: att?.previewUrl || "",
+          createdAt: new Date().toISOString(),
+        };
         STATE.aiMessages.push(userMsg);
-        chatBox.innerHTML = renderMessagesHtml() + `<div class="ai-msg assistant"><div class="ai-bubble muted">جارٍ تجهيز الإجابة...</div></div>`;
+        chatBox.innerHTML = renderFeedHtml() + `<div class="ai-row assistant"><div class="ai-bot-av">${ICO.spark}</div><div class="ai-msg-col"><div class="ai-bubble"><div class="ai-typing"><span></span><span></span><span></span></div></div></div></div>`;
         chatBox.scrollTop = chatBox.scrollHeight;
 
         try {
           const histPayload = STATE.aiMessages.slice(-9, -1).map((m) => ({ role: m.role, text: m.text }));
-          const data = await callApplixAI({
+          const reqPayload = {
             mode: isStudent ? "student_tutor" : "teacher_assistant",
             sub_mode: STATE.aiMode,
             subject_name: STATE.aiSubject,
             school_name: school?.name_ar || "منصة APPLIX",
             message: text,
             history: histPayload,
-          });
+          };
+          if (att) {
+            reqPayload.attachment = {
+              name: att.name,
+              mime_type: att.mime_type,
+              base64: att.base64,
+              extracted_text: att.extracted_text,
+            };
+          }
 
+          const data = await callApplixAI(reqPayload);
           const aiMsg = { role: "assistant", text: data.reply || "", subject: STATE.aiSubject, createdAt: new Date().toISOString() };
           STATE.aiMessages.push(aiMsg);
-          chatBox.innerHTML = renderMessagesHtml();
-          bindCopyBtns();
+          chatBox.innerHTML = renderFeedHtml();
+          bindFeedEvents();
           chatBox.scrollTop = chatBox.scrollHeight;
 
           if (STATE.aiQuota.remaining !== null && $("aiQuotaChip")) {
-            $("aiQuotaChip").innerHTML = `${ICO.spark} المتبقي اليوم: ${STATE.aiQuota.remaining} / ${STATE.aiQuota.limit}`;
+            $("aiQuotaChip").textContent = `${STATE.aiQuota.remaining}/${STATE.aiQuota.limit}`;
           }
 
-          // Persist history quietly
+          const storedUserText = att ? `[مرفق: ${att.name}]\n${displayText}` : displayText;
           try {
             await sb.from("ai_chat_history").insert([
-              { user_id: uid, school_id: sid, role_msg: "user", mode: STATE.aiMode, subject_name: STATE.aiSubject, content: text },
+              { user_id: uid, school_id: sid, role_msg: "user", mode: STATE.aiMode, subject_name: STATE.aiSubject, content: storedUserText },
               { user_id: uid, school_id: sid, role_msg: "assistant", mode: STATE.aiMode, subject_name: STATE.aiSubject, content: aiMsg.text },
             ]);
           } catch (_) {}
         } catch (err) {
           STATE.aiMessages.pop();
-          chatBox.innerHTML = renderMessagesHtml();
-          bindCopyBtns();
+          STATE.aiPendingFile = att;
+          syncPendingWrap();
+          inp.value = text;
+          chatBox.innerHTML = renderFeedHtml();
+          bindFeedEvents();
           showToast(err.message || "تعذر الاتصال بالمساعد الذكي.", true);
         } finally {
-          btn.disabled = false; btn.innerHTML = origHtml;
+          btn.disabled = false;
         }
       });
     }
@@ -2803,6 +3226,7 @@
     function closeDrawer() { $("drawer").classList.remove("open"); $("drawerBackdrop").hidden = true; }
     function render() {
       if (!STATE.activeStudentAttempt) clearExamTimer();
+      $("mainView").classList.toggle("ai-full", STATE.route === "ai_assistant");
       syncChrome();
       if (STATE.route === "landing") return renderLanding();
       if (STATE.route === "login") return renderLogin();
